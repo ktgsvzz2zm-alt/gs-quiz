@@ -1,0 +1,1035 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Galatasaray Quiz Arena — Pro Edition</title>
+  <style>
+    :root {
+      --bg: #070406;
+      --panel: rgba(20, 10, 15, 0.92);
+      --panel-2: rgba(34, 15, 23, 0.85);
+      --line: rgba(253, 185, 19, 0.26);
+      --line-strong: rgba(253, 185, 19, 0.72);
+      --gold: #fdb913;
+      --gold-2: #fde68a;
+      --red: #b91c1c;
+      --text: #fffaf5;
+      --muted: #d6b8a6;
+      --ok: #22c55e;
+      --bad: #ef4444;
+    }
+    * { box-sizing: border-box; touch-action: manipulation; }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      font-family: "Inter", ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(1000px 560px at 8% -10%, rgba(185, 28, 28, 0.44), transparent 60%),
+        radial-gradient(840px 520px at 96% 108%, rgba(253, 185, 19, 0.2), transparent 58%),
+        linear-gradient(160deg, var(--bg) 0%, #14060b 52%, #080406 100%);
+      transition: background 0.35s ease;
+    }
+    body.derby-mode {
+      background:
+        radial-gradient(1050px 580px at 14% -5%, rgba(220, 38, 38, 0.58), transparent 58%),
+        radial-gradient(860px 540px at 88% 105%, rgba(253, 185, 19, 0.34), transparent 55%),
+        linear-gradient(155deg, #160408 0%, #2a0810 55%, #100306 100%);
+    }
+    .app {
+      width: min(940px, 100%);
+      background: var(--panel);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid var(--line);
+      border-radius: 26px;
+      padding: 24px;
+      box-shadow: 0 30px 85px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+    .app.combo-aura { box-shadow: 0 0 0 1px rgba(253, 185, 19, 0.55), 0 0 42px rgba(253, 185, 19, 0.24); }
+    .app.shake-hit { animation: hitShake 0.25s ease; border-color: rgba(239, 68, 68, 0.8); }
+    @keyframes hitShake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .hud {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 14px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      margin-bottom: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; font-size: 20px; color: var(--gold); }
+    .brand-badge { padding: 3px 8px; border-radius: 999px; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; color: #1c080b; background: var(--gold); }
+    .conn-dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 5px; vertical-align: middle; }
+    .conn-dot.live { background: var(--ok); box-shadow: 0 0 10px var(--ok); }
+    .conn-dot.local { background: #f59e0b; box-shadow: 0 0 10px #f59e0b; }
+    .stats { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 12px; font-weight: 700; }
+    .pill { background: rgba(255, 255, 255, 0.05); border: 1px solid rgba(255, 255, 255, 0.11); padding: 6px 11px; border-radius: 999px; }
+    .combo-pill.hot { background: linear-gradient(135deg, var(--gold), #f59e0b); color: #1c080b; border-color: var(--gold); }
+    .timer-pill.warn { border-color: rgba(251, 146, 60, 0.9); color: #fed7aa; background: rgba(234, 88, 12, 0.25); }
+    .timer-pill.danger { border-color: #ff4d4d; color: #fff; background: rgba(220, 38, 38, 0.65); box-shadow: 0 0 24px rgba(239, 68, 68, 0.85); animation: shake 0.26s infinite; }
+    .timer-pill.frozen { border-color: #38bdf8; color: #e0f2fe; background: rgba(2, 132, 199, 0.35); }
+    @keyframes shake {
+      0%   { transform: translate(0, 0) scale(1.06); }
+      25%  { transform: translate(-3px, 1px) rotate(-1.5deg) scale(1.08); }
+      50%  { transform: translate(3px, -1px) rotate(1.5deg) scale(1.08); }
+      75%  { transform: translate(-2px, -1px) rotate(-1deg) scale(1.07); }
+      100% { transform: translate(0, 0) scale(1.06); }
+    }
+    .btn-mini { border: 1px solid var(--line); background: rgba(253, 185, 19, 0.09); color: var(--gold-2); padding: 6px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 700; cursor: pointer; }
+    .bar { width: 100%; height: 6px; border-radius: 999px; background: rgba(255, 255, 255, 0.08); overflow: hidden; margin-bottom: 18px; }
+    .bar > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--red), var(--gold)); transition: width 0.3s ease; }
+    h1, h2 { margin: 0 0 6px; color: var(--gold); }
+    h1 { font-size: clamp(24px, 4vw, 32px); }
+    p.sub { margin: 0 0 16px; color: var(--muted); line-height: 1.55; font-size: 14px; }
+    .auth-tabs, .board-tabs { display: inline-flex; flex-wrap: wrap; padding: 4px; border-radius: 14px; background: rgba(0, 0, 0, 0.35); border: 1px solid rgba(255, 255, 255, 0.1); margin-bottom: 14px; gap: 4px; }
+    .tab-btn { border: 0; background: transparent; color: var(--muted); padding: 8px 14px; border-radius: 10px; font-weight: 800; font-size: 12.5px; cursor: pointer; }
+    .tab-btn.active { background: var(--gold); color: #1c080b; }
+    .grid-2 { display: grid; grid-template-columns: 1fr; gap: 12px; margin-bottom: 14px; }
+    @media (min-width: 600px) { .grid-2 { grid-template-columns: 1fr 1fr; } }
+    label { display: block; font-size: 11.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); margin-bottom: 6px; }
+    input, select { width: 100%; padding: 12px 14px; border-radius: 14px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(0, 0, 0, 0.38); color: var(--text); font-size: 15px; outline: none; }
+    input:focus, select:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(253, 185, 19, 0.16); }
+    .profile-strip { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; align-items: center; padding: 14px 16px; border-radius: 18px; background: linear-gradient(135deg, rgba(185, 28, 28, 0.25), rgba(253, 185, 19, 0.09)); border: 1px solid var(--line); margin-bottom: 14px; }
+    .profile-strip strong { color: var(--gold); font-size: 16px; }
+    .profile-strip span { color: var(--muted); font-size: 12.5px; display: block; margin-top: 2px; }
+    .badges { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 16px; }
+    .badge { padding: 6px 11px; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid rgba(255, 255, 255, 0.12); background: rgba(255, 255, 255, 0.04); color: var(--muted); }
+    .badge.earned { border-color: var(--gold); background: rgba(253, 185, 19, 0.16); color: var(--gold-2); }
+    .levels { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    @media (min-width: 780px) { .levels { grid-template-columns: repeat(4, 1fr); } }
+    .lvl-btn { padding: 13px 10px; border-radius: 18px; border: 1px solid rgba(255, 255, 255, 0.11); background: rgba(255, 255, 255, 0.035); color: var(--text); font-weight: 800; font-size: 13.5px; cursor: pointer; text-align: center; }
+    .lvl-btn.locked { opacity: 0.45; border-style: dashed; cursor: not-allowed; }
+    .lvl-btn.special { border-color: rgba(239, 68, 68, 0.55); background: rgba(185, 28, 28, 0.16); }
+    .lvl-btn small { display: block; font-weight: 500; font-size: 11px; color: var(--muted); margin-top: 4px; line-height: 1.3; }
+    .lvl-btn.active { border-color: var(--gold); background: linear-gradient(160deg, rgba(185, 28, 28, 0.36), rgba(253, 185, 19, 0.2)); }
+    .duel-box { padding: 14px 16px; border-radius: 18px; border: 1px solid var(--line); background: rgba(0, 0, 0, 0.3); margin-bottom: 16px; }
+    .duel-controls { display: grid; grid-template-columns: 1fr; gap: 10px; margin-bottom: 10px; }
+    @media (min-width: 720px) { .duel-controls { grid-template-columns: 1.2fr 1fr auto; } }
+    .duel-vs { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; text-align: center; margin-top: 10px; }
+    .duel-card { padding: 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1); }
+    .q-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; margin-bottom: 10px; }
+    .question { font-size: clamp(20px, 3.4vw, 24px); font-weight: 750; line-height: 1.35; margin: 0; flex: 1; }
+    .risk-btn { flex: 0 0 auto; border: 1px solid var(--line-strong); background: rgba(185, 28, 28, 0.25); color: var(--gold-2); border-radius: 999px; padding: 9px 14px; font-size: 12.5px; font-weight: 800; cursor: pointer; white-space: nowrap; }
+    .risk-btn.active { background: linear-gradient(135deg, var(--gold), #f59e0b); color: #1c080b; border-color: var(--gold); }
+    .risk-btn:disabled { opacity: 0.38; cursor: not-allowed; }
+    .clue-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+    .clue-chip { font-size: 12px; padding: 6px 12px; border-radius: 999px; background: rgba(253, 185, 19, 0.12); border: 1px solid var(--line); color: var(--gold-2); }
+    .lifelines { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin-bottom: 14px; }
+    @media (min-width: 680px) { .lifelines { grid-template-columns: repeat(4, 1fr); } }
+    .life-btn { border: 1px solid var(--line); background: rgba(253, 185, 19, 0.08); color: var(--gold-2); border-radius: 14px; padding: 10px 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; }
+    .life-btn.armed { border-color: var(--ok); color: #dcfce7; background: rgba(34, 197, 94, 0.24); }
+    .life-btn:disabled { opacity: 0.34; cursor: not-allowed; border-color: rgba(255, 255, 255, 0.08); color: var(--muted); background: rgba(255, 255, 255, 0.02); }
+    .info-box { margin-bottom: 14px; padding: 13px 16px; border-radius: 16px; background: rgba(0, 0, 0, 0.38); border: 1px solid var(--line); }
+    .info-box .who { font-weight: 800; color: var(--gold); margin-bottom: 5px; font-size: 13.5px; }
+    .phone-choices { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    @media (max-width: 560px) { .phone-choices { grid-template-columns: 1fr; } }
+    .phone-pick { padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(185, 28, 28, 0.26); color: var(--text); font-weight: 700; cursor: pointer; text-align: left; }
+    .phone-pick small { display: block; color: var(--muted); font-weight: 500; font-size: 11px; margin-top: 2px; }
+    .aud-grid { display: grid; gap: 7px; margin-top: 6px; }
+    .aud-row { display: grid; grid-template-columns: 28px 1fr 48px; gap: 10px; align-items: center; font-size: 13px; }
+    .aud-track { height: 10px; background: rgba(255, 255, 255, 0.1); border-radius: 999px; overflow: hidden; }
+    .aud-fill { height: 100%; background: linear-gradient(90deg, var(--red), var(--gold)); }
+    .options { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 600px) { .options { grid-template-columns: 1fr 1fr; } }
+    button.opt { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 14px 16px; border-radius: 16px; border: 1px solid rgba(255, 255, 255, 0.13); border-left: 4px solid rgba(253, 185, 19, 0.35); background: rgba(255, 255, 255, 0.035); color: var(--text); font-size: 15px; font-weight: 600; cursor: pointer; }
+    .opt-key { flex: 0 0 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; font-size: 12px; font-weight: 900; background: rgba(253, 185, 19, 0.14); color: var(--gold); }
+    .options.risk-armed button.opt:not(:disabled) { border-color: var(--line-strong); border-left-color: var(--gold); }
+    button.opt.eliminated { opacity: 0.22; text-decoration: line-through; cursor: not-allowed; }
+    button.opt.correct { background: rgba(34, 197, 94, 0.24); border-color: var(--ok); border-left-color: var(--ok); }
+    button.opt.wrong { background: rgba(239, 68, 68, 0.26); border-color: var(--bad); border-left-color: var(--bad); }
+    button.primary { border: 0; border-radius: 14px; padding: 12px 20px; font-size: 14.5px; font-weight: 800; cursor: pointer; background: linear-gradient(135deg, var(--gold), #f59e0b); color: #1c080b; }
+    button.primary:disabled { opacity: 0.55; cursor: wait; }
+    button.secondary { border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px; padding: 11px 15px; font-size: 13.5px; font-weight: 700; cursor: pointer; background: rgba(255, 255, 255, 0.04); color: var(--text); }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .error { color: #fca5a5; font-size: 13px; margin: 4px 0 10px; min-height: 18px; }
+    .footer { margin-top: 16px; display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; min-height: 46px; }
+    .feedback { font-size: 14px; color: var(--gold-2); flex: 1; }
+    .banner { padding: 12px 15px; border-radius: 14px; margin-bottom: 12px; font-size: 13.5px; font-weight: 700; }
+    .banner.pass { background: rgba(34, 197, 94, 0.16); border: 1px solid rgba(34, 197, 94, 0.45); color: #dcfce7; }
+    .banner.fail { background: rgba(239, 68, 68, 0.16); border: 1px solid rgba(239, 68, 68, 0.45); color: #fecaca; }
+    .banner.record { background: linear-gradient(135deg, rgba(253, 185, 19, 0.28), rgba(185, 28, 28, 0.28)); border: 1px solid var(--gold); color: var(--gold-2); }
+    .legend-card { display: flex; gap: 16px; align-items: center; margin: 14px 0 18px; padding: 16px; border-radius: 20px; background: linear-gradient(135deg, rgba(185, 28, 28, 0.28), rgba(0, 0, 0, 0.3)); border: 1px solid var(--line); }
+    @media (max-width: 560px) { .legend-card { flex-direction: column; text-align: center; } }
+    .legend-avatar { width: 84px; height: 84px; flex: 0 0 84px; border-radius: 20px; overflow: hidden; border: 1.5px solid var(--gold); background: #1a090d; }
+    .legend-quote strong { color: var(--gold); font-size: 15px; display: block; margin-bottom: 2px; }
+    .legend-quote span { color: var(--muted); font-size: 12px; display: block; margin-bottom: 8px; }
+    .legend-quote p { margin: 0; line-height: 1.5; font-size: 14.5px; }
+    .board { margin-top: 18px; background: var(--panel-2); border: 1px solid rgba(255, 255, 255, 0.09); border-radius: 18px; padding: 16px; }
+    .board-top { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .board h3 { margin: 0; font-size: 14.5px; color: var(--gold); }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+    th { color: var(--muted); font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.05em; }
+    tr:last-child td { border-bottom: 0; }
+    .hint { margin-top: 14px; font-size: 12px; color: rgba(255, 250, 245, 0.52); text-align: center; }
+  </style>
+</head>
+<body>
+  <div class="app" id="appCard">
+    <div class="hud">
+      <div class="brand">Galatasaray Quiz <span class="brand-badge">Pro</span></div>
+      <div class="stats">
+        <div class="pill" id="connPill"><span class="conn-dot local" id="connDot"></span>Yerel</div>
+        <div class="pill" id="playerPill">Tag: -</div>
+        <div class="pill" id="careerPill">Kariyer: 0</div>
+        <div class="pill" id="levelPill">Mod: -</div>
+        <div class="pill" id="qCount">Soru: 0/10</div>
+        <div class="pill combo-pill" id="comboPill">Combo: 0</div>
+        <div class="pill timer-pill" id="timerPill">Süre: --s</div>
+        <div class="pill" id="scorePill">Tur: 0</div>
+        <button type="button" class="btn-mini" id="musicBtn">Müzik: Açık</button>
+        <button type="button" class="btn-mini" id="soundBtn">Ses: Açık</button>
+      </div>
+    </div>
+    <div class="bar"><div id="progress"></div></div>
+    <div id="stage"></div>
+    <div class="hint">1-4 şık • Enter ileri • R tekrar • Mobilde dokunarak oyna.</div>
+  </div>
+
+  <script>
+    const ONLINE_CONFIG = {
+      enabled: true,
+      url: "[https://johthylkfkpkadqdwqsb.supabase.co](https://johthylkfkpkadqdwqsb.supabase.co)",
+      publishableKey: "sb_publishable_bCRnexthKXR9qvlJiM6OCw_jkzATCr3"
+    };
+
+    const LEVEL_ORDER = ["kolay", "orta", "zor", "efsane", "derbi", "transfer", "ani_olum", "zaman_60"];
+    const GATE_LEVELS = ["kolay", "orta", "zor", "efsane"];
+    const PASS_THRESHOLD = 0.90;
+    const ROUND_SIZE = 10;
+    const DUEL_SIZE = 5;
+    const RISK_MAX_USES = 3;
+    const CATALOG_TARGET = 100;
+
+    const LEVEL_META = {
+      kolay:    { label: "Kolay",       points: 10, seconds: 30, desc: "+10 • 30 sn",    track: "Tribün Marşı" },
+      orta:     { label: "Orta",        points: 20, seconds: 25, desc: "+20 • 25 sn",    track: "Bando Ritmi" },
+      zor:      { label: "Zor",         points: 30, seconds: 22, desc: "+30 • 22 sn",    track: "Gece Nabzı" },
+      efsane:   { label: "Efsane",      points: 50, seconds: 20, desc: "+50 • 20 sn",    track: "Final Marşı" },
+      derbi:    { label: "Derbi",       points: 35, seconds: 22, desc: "+35 • 22 sn",    track: "FB & BJK Marşı" },
+      transfer: { label: "Transfer",    points: 30, seconds: 24, desc: "Bonservis • 24", track: "Pazar Marşı" },
+      ani_olum: { label: "Ani Ölüm",    points: 25, seconds: 20, desc: "1 Can • Katlanan", track: "Final Marşı" },
+      zaman_60: { label: "60sn Sprint", points: 20, seconds: 60, desc: "60 sn • Rekor",  track: "Gece Nabzı" }
+    };
+
+    const BOT_PROFILES = {
+      none:   { label: "Bot Yok",     acc: 0,    riskProb: 0,    name: "" },
+      florya: { label: "Florya Bot",  acc: 0.50, riskProb: 0.25, name: "Florya Bot" },
+      tribun: { label: "Tribün Bot",  acc: 0.72, riskProb: 0.50, name: "Tribün Bot" },
+      derbi:  { label: "Derbi Bot",   acc: 0.88, riskProb: 0.75, name: "Derbi Bot" }
+    };
+
+    const BADGE_DEFS = [
+      { id: "risk_master", label: "2x Ustası", desc: "Tek turda 3/3 2x Risk tuttur" },
+      { id: "derby_king",  label: "Derbi Fatihi", desc: "Derbi modunda 350+ puan" },
+      { id: "flawless",    label: "Sıfır Hata", desc: "10 soruda 10/10 doğru" },
+      { id: "duel_win",    label: "Düello Kralı", desc: "5 soruluk düelloyu kazan" }
+    ];
+
+    const AVATAR_SVG = {
+      terim: `<svg viewBox="0 0 84 84" width="84" height="84" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)"><rect width="84" height="84" fill="#2b0a12"/><circle cx="42" cy="34" r="17" fill="#eab38c"/><path d="M23 31c2-15 36-16 38 0-3-7-10-10-19-10s-16 3-19 10z" fill="#e5e7eb"/><path d="M18 84c2-19 12-28 24-28s22 9 24 28z" fill="#18181b"/><polygon points="42,57 37,70 42,84 47,70" fill="#fdb913"/></svg>`,
+      hagi:  `<svg viewBox="0 0 84 84" width="84" height="84" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)"><rect width="84" height="84" fill="#210d14"/><circle cx="42" cy="36" r="16" fill="#f1c29b"/><path d="M24 34c0-16 36-16 36 0-5-6-13-8-18-8s-13 2-18 8z" fill="#27272a"/><path d="M19 84c2-18 12-27 23-27s21 9 23 27z" fill="#991b1b"/><rect x="33" y="61" width="18" height="14" rx="3" fill="#fdb913"/><text x="42" y="72" text-anchor="middle" font-size="10" font-weight="900" fill="#1c080b">10</text></svg>`,
+      drogba:`<svg viewBox="0 0 84 84" width="84" height="84" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)"><rect width="84" height="84" fill="#1a0b10"/><circle cx="42" cy="35" r="16.5" fill="#6b4226"/><path d="M25 32c2-13 32-13 34 0-6-5-28-5-34 0z" fill="#1c1917"/><path d="M18 84c2-19 12-28 24-28s22 9 24 28z" fill="#fdb913"/><path d="M29 56h26l-4 13H33z" fill="#991b1b"/></svg>`
+    };
+
+    const PHONE_LEGENDS = [
+      { id: "terim", name: "Fatih Terim", role: "İmparator • Teknik Direktör", accuracy: 0.90, quote: "Biz bu yolda hiç vazgeçmedik. Bence doğru şık", end: { high: "Biz bitti demeden bitmezdi, sen de sahayı darmadağın ettin!", mid: "İyi yoldasın ama %90 barajı için daha keskin olmalısın.", low: "Bugün olmadı ama bahane yok; çalışıp daha güçlü döneceksin." } },
+      { id: "hagi", name: "Gheorghe Hagi", role: "Komutan • 10 Numara", accuracy: 0.88, quote: "Sahada olduğu gibi burada da vizyon şart. Şıkkım", end: { high: "10 numara vizyon! Üst seviye kapısı sana açıldı.", mid: "Temel sağlam, biraz daha odaklanırsan barajı geçersin.", low: "Bu kadar basit hatalar olmaz, tarih kitabını biraz daha karıştır." } },
+      { id: "drogba", name: "Didier Drogba", role: "Efsane Golcü • Fildişi", accuracy: 0.85, quote: "Büyük maçlarda soğukkanlı kalmak lazım. Bence", end: { high: "Büyük maç oyuncusu budur, kupayı tek başına getirdin!", mid: "Güzel mücadeleydi, biraz daha idmanla zirveye çıkarsın.", low: "Maçın ilk yarısı bitti, başını kaldır ve tekrar dene." } }
+    ];
+
+    const BASE_BANK = {
+      kolay: [
+        { id: "k1", clue: "Yıl: 1905", q: "Galatasaray hangi yıl kuruldu?", opts: ["1903", "1905", "1907", "1919"], a: 1, note: "1905 yılında kuruldu." },
+        { id: "k2", clue: "Mekteb-i Sultani", q: "Galatasaray'ın kurucu başkanı kimdir?", opts: ["Metin Oktay", "Gündüz Kılıç", "Ali Sami Yen", "Fatih Terim"], a: 2, note: "Ali Sami Yen'dir." },
+        { id: "k3", clue: "Tribün Paleti", q: "Galatasaray'ın renkleri hangileridir?", opts: ["Sarı - Lacivert", "Sarı - Kırmızı", "Siyah - Beyaz", "Bordo - Mavi"], a: 1, note: "Sarı ve kırmızıdır." },
+        { id: "k4", clue: "Seyrantepe", q: "Galatasaray'ın iç saha stadyumunun adı nedir?", opts: ["RAMS Park", "Şükrü Saracoğlu", "Tüpraş Stadyumu", "Papara Park"], a: 0, note: "RAMS Park'tır." },
+        { id: "k5", clue: "Yıl: 2000", q: "Galatasaray'ın 2000 yılında kazandığı Avrupa kupası hangisidir?", opts: ["Şampiyonlar Ligi", "UEFA Kupası", "Konferans Ligi", "Kupa Galipleri"], a: 1, note: "UEFA Kupası kazanıldı." },
+        { id: "k6", clue: "Kopenhag • Penaltılar", q: "2000 UEFA Kupası finalinde hangi takımı yendik?", opts: ["Milan", "Arsenal", "Liverpool", "Juventus"], a: 1, note: "Arsenal penaltılarla yenildi." },
+        { id: "k7", clue: "Monako • 2-1", q: "2000 UEFA Süper Kupası'nda hangi takımı yendik?", opts: ["Barcelona", "Real Madrid", "Bayern Münih", "Ajax"], a: 1, note: "Real Madrid 2-1 yenildi." },
+        { id: "k8", clue: "Forma: 10", q: "'Taçsız Kral' lakaplı efsane kimdir?", opts: ["Hakan Şükür", "Metin Oktay", "Bülent Korkmaz", "Arda Turan"], a: 1, note: "Metin Oktay'dır." },
+        { id: "k9", clue: "Uruguay • 1", q: "Uzun yıllar kalesini koruyan Uruguaylı kaleci kimdir?", opts: ["Taffarel", "Fernando Muslera", "Mondragon", "Turgay Şeren"], a: 1, note: "Fernando Muslera'dır." },
+        { id: "k10", clue: "Eski Mabet", q: "Galatasaray'ın eski stadyumu hangi semtteydi?", opts: ["Kadıköy", "Mecidiyeköy", "Beşiktaş", "Üsküdar"], a: 1, note: "Mecidiyeköy'deki Ali Sami Yen." },
+        { id: "k11", clue: "Forma Yıldızı", q: "Süper Lig'de her 5 şampiyonluk formaya ne kazandırır?", opts: ["1 yıldız", "1 kupa", "1 şerit", "1 amblem"], a: 0, note: "Her 5 şampiyonluk 1 yıldız." },
+        { id: "k12", clue: "4. Yıldız", q: "'İmparator' lakaplı teknik direktör kimdir?", opts: ["Mustafa Denizli", "Fatih Terim", "Okan Buruk", "Mircea Lucescu"], a: 1, note: "Fatih Terim'dir." }
+      ],
+      orta: [
+        { id: "o1", clue: "1996–2000", q: "1996-2000 arasında üst üste kaç şampiyonluk kazanıldı?", opts: ["2", "3", "4", "5"], a: 2, note: "4 yıl üst üste şampiyonluk." },
+        { id: "o2", clue: "Altın Gol", q: "2000 UEFA Süper Kupası'nda 2 golü kim attı?", opts: ["Hakan Şükür", "Mario Jardel", "Gheorghe Hagi", "Ümit Karan"], a: 1, note: "Mario Jardel." },
+        { id: "o3", clue: "Gelsenkirchen", q: "2012-2013 Şampiyonlar Ligi'nde kimi eledik?", opts: ["Schalke 04", "Porto", "Chelsea", "Lyon"], a: 0, note: "Schalke 04 elendi." },
+        { id: "o4", clue: "Parken Stadı", q: "2000 UEFA Kupası finali hangi şehirdeydi?", opts: ["Madrid", "Kopenhag", "Münih", "Roma"], a: 1, note: "Kopenhag Parken." },
+        { id: "o5", clue: "85. Dakika", q: "2013 karlı Juventus maçında tur golünü kim attı?", opts: ["Burak Yılmaz", "Didier Drogba", "Wesley Sneijder", "Selçuk İnan"], a: 2, note: "85. dakikada Sneijder." },
+        { id: "o6", clue: "Yıl: 1996", q: "1996'da Kadıköy'de bayrak diken hoca kimdir?", opts: ["Fatih Terim", "Graeme Souness", "Mircea Lucescu", "Jupp Derwall"], a: 1, note: "Graeme Souness." },
+        { id: "o7", clue: "Brezilya • 1", q: "2000 finalinde penaltılarda öne çıkan kaleci kimdir?", opts: ["Taffarel", "Mondragon", "Muslera", "Simovic"], a: 0, note: "Claudio Taffarel." },
+        { id: "o8", clue: "2002 Şampiyonluğu", q: "'Sinyor' lakaplı eski teknik direktör kimdir?", opts: ["Mircea Lucescu", "Fatih Terim", "Feldkamp", "Okan Buruk"], a: 0, note: "Mircea Lucescu." },
+        { id: "o9", clue: "II. Louis Stadı", q: "2000 UEFA Süper Kupası nerede oynandı?", opts: ["Monako", "Paris", "Londra", "Atina"], a: 0, note: "Monako." },
+        { id: "o10", clue: "Yarı Final", q: "2000 yarı finalinde hangi İngiliz ekibi elendi?", opts: ["Arsenal", "Leeds United", "Liverpool", "Manchester United"], a: 1, note: "Leeds United." },
+        { id: "o11", clue: "Çeyrek Final", q: "2000 çeyrek finalinde hangi İspanyol ekibi elendi?", opts: ["Real Madrid", "Valencia", "Mallorca", "Deportivo"], a: 2, note: "Mallorca." },
+        { id: "o12", clue: "Yıl: 1989", q: "1988-1989 Şampiyon Kulüpler Kupası'nda hangi tura çıktık?", opts: ["Son 16", "Çeyrek Final", "Yarı Final", "Final"], a: 2, note: "Yarı final." }
+      ],
+      zor: [
+        { id: "z1", clue: "Orta Saha • 2024", q: "Gabriel Sara hangi kulüpten transfer edildi?", opts: ["Norwich City", "Leeds United", "Fulham", "Burnley"], a: 0, note: "Norwich City." },
+        { id: "z2", clue: "Forvet • Kiralık", q: "Victor Osimhen hangi kulüpten kiralandı?", opts: ["Napoli", "Lille", "Inter", "Roma"], a: 0, note: "Napoli." },
+        { id: "z3", clue: "Penaltı Direği", q: "2000 finalinde Arsenal'de penaltı kaçıran kimdi?", opts: ["Ray Parlour", "Patrick Vieira", "Bergkamp", "Henry"], a: 1, note: "Patrick Vieira." },
+        { id: "z4", clue: "Uzatma", q: "2000 Süper Kupa altın golü kaçıncı dakikadaydı?", opts: ["93.", "98.", "103.", "111."], a: 2, note: "103. dakika." },
+        { id: "z5", clue: "Yıl: 1993", q: "1993 Monaco 3-0 maçı nerede oynandı?", opts: ["İzmir", "Bursa", "Ankara", "Adana"], a: 0, note: "İzmir Atatürk." },
+        { id: "z6", clue: "Kırmızı Kart", q: "2000 Leeds maçında kim kırmızı kart gördü?", opts: ["Emre Belözoğlu", "Bülent Korkmaz", "Hakan Şükür", "Fatih Akyel"], a: 0, note: "Emre Belözoğlu." },
+        { id: "z7", clue: "İlk Kupa", q: "İlk Türkiye Kupası hangi sezondur?", opts: ["1962-1963", "1965-1966", "1972-1973", "1975-1976"], a: 0, note: "1962-1963." },
+        { id: "z8", clue: "Puan Farkı", q: "1996-1997'de Beşiktaş'ın kaç puan önünde bitirdik?", opts: ["2", "5", "8", "10"], a: 1, note: "5 puan." },
+        { id: "z9", clue: "Avrupa Tarihi", q: "Avrupa kupalarındaki 100. golü kim attı?", opts: ["Hakan Şükür", "Arif Erdem", "Ümit Karan", "Sabri"], a: 0, note: "Hakan Şükür." },
+        { id: "z10", clue: "Yıl: 2012", q: "2012 Old Trafford maçında penaltıyı kim kaçırdı?", opts: ["Burak Yılmaz", "Selçuk İnan", "Hamit", "Melo"], a: 0, note: "Burak Yılmaz." },
+        { id: "z11", clue: "Forma: 34", q: "2022'de Arsenal'den alınan Uruguaylı kimdir?", opts: ["Vecino", "Lucas Torreira", "Muslera", "Laxalt"], a: 1, note: "Lucas Torreira." },
+        { id: "z12", clue: "Rekor Sezon", q: "2023-2024 Süper Lig rekor puanımız kaçtı?", opts: ["99", "102", "96", "94"], a: 1, note: "102 puan." }
+      ],
+      efsane: [
+        { id: "e1", clue: "Penaltı • 2023", q: "2023 Münih deplasmanında ilk golü kim attı?", opts: ["Mauro Icardi", "Kerem", "Zaha", "Barış Alper"], a: 0, note: "Icardi (penaltı)." },
+        { id: "e2", clue: "1. Dakika", q: "2024 Şanlıurfa Süper Kupa'da ilk gol kimdendi?", opts: ["Mauro Icardi", "Kerem", "Mertens", "Barış Alper"], a: 0, note: "1. dakikada Icardi." },
+        { id: "e3", clue: "Son Vuruş", q: "2000 penaltılarda son vuruş öncesi skor kaçtı?", opts: ["3-2", "4-2", "2-1", "3-1"], a: 0, note: "3-2 öndeydik." },
+        { id: "e4", clue: "2-1 Kadıköy", q: "1996 Kadıköy 2-1 maçında 2 gol kimdendi?", opts: ["Dean Saunders", "Hakan & Arif", "Tugay & Hakan", "Hagi & Arif"], a: 0, note: "Dean Saunders." },
+        { id: "e5", clue: "Deplasman", q: "2012 Braga deplasman skoru neydi?", opts: ["2-0", "3-1", "1-0", "4-0"], a: 0, note: "2-0." },
+        { id: "e6", clue: "Final", q: "1972-1973 Türkiye Kupası final rakibi kimdi?", opts: ["Ankaragücü", "Fenerbahçe", "Beşiktaş", "Trabzonspor"], a: 0, note: "Ankaragücü." },
+        { id: "e7", clue: "Monako • Penaltı", q: "2000 Süper Kupa'da penaltıyı kim kazandırdı?", opts: ["Hakan Şükür", "Arif Erdem", "Okan Buruk", "Fatih Akyel"], a: 1, note: "Arif Erdem." },
+        { id: "e8", clue: "Seri", q: "2022-2023 üst üste lig galibiyeti serisi kaçtı?", opts: ["11", "14", "17", "19"], a: 1, note: "14 maç." },
+        { id: "e9", clue: "0-0 Gece", q: "2011-2012 şampiyonluğu hangi statta geldi?", opts: ["Kadıköy", "RAMS Park", "İnönü", "Olimpiyat"], a: 0, note: "Kadıköy (0-0)." },
+        { id: "e10", clue: "Avrupa Ligi", q: "2024 Tottenham Avrupa Ligi skoru neydi?", opts: ["2-1", "3-2", "4-1", "2-0"], a: 1, note: "3-2." },
+        { id: "e11", clue: "Kuruluş Kadrosu", q: "Kuruluşta Ali Sami Yen'e eşlik eden öğrenci sayısı?", opts: ["10", "13", "15", "20"], a: 1, note: "13 öğrenci." },
+        { id: "e12", clue: "3-2 Zafer", q: "2013 Real Madrid 3-2 maçında gol kimdendi?", opts: ["Eboue", "Burak Yılmaz", "Sneijder", "Drogba"], a: 0, note: "Emmanuel Eboue." }
+      ],
+      derbi: [
+        { id: "d1", clue: "Kadıköy • 1996", q: "1996 Kadıköy derbisinde 2-1'lik galibiyette goller kimdendi?", opts: ["Dean Saunders (2)", "Hagi & Hakan", "Arif & Okan", "Tugay & Suat"], a: 0, note: "Dean Saunders 2 gol." },
+        { id: "d2", clue: "Kadıköy • 1999", q: "1999 Kadıköy derbisini Galatasaray kaç kaç kazandı?", opts: ["2-1", "3-1", "4-1", "2-0"], a: 0, note: "2-1." },
+        { id: "d3", clue: "21 Yıl Sonra", q: "2020 Kadıköy derbisinde 21 yıl sonra gelen galibiyetin skoru?", opts: ["3-1", "2-0", "1-0", "4-2"], a: 0, note: "3-1." },
+        { id: "d4", clue: "Kadıköy • 2024", q: "2024 Kadıköy derbisinde Galatasaray kaç kaç kazandı?", opts: ["3-1", "2-0", "1-0", "3-0"], a: 0, note: "3-1." },
+        { id: "d5", clue: "Şanlıurfa", q: "2024 Şanlıurfa Süper Kupa derbisinde ilk gol kaçıncı dakikadaydı?", opts: ["1. dakika", "12. dakika", "34. dakika", "60. dakika"], a: 0, note: "1. dakika Icardi." },
+        { id: "d6", clue: "Şampiyonluk", q: "2011-2012'de şampiyonluk Kadıköy'de hangi skorla geldi?", opts: ["0-0", "1-0", "1-1", "2-1"], a: 0, note: "0-0." },
+        { id: "d7", clue: "RAMS Park • 2023", q: "2023 RAMS Park derbisinde 3-0 biten maçta gol atanlardan biri?", opts: ["Mauro Icardi", "Muslera", "Nelsson", "Boey"], a: 0, note: "Icardi." },
+        { id: "d8", clue: "2-1 • 2024", q: "Beşiktaş'a karşı RAMS Park'ta 2024'te 2-1 biten maçta gol?", opts: ["Davinson Sanchez (2)", "Kerem", "Mertens", "Kaan"], a: 0, note: "Davinson Sanchez 2 gol." },
+        { id: "d9", clue: "Türkiye Kupası", q: "2005 Türkiye Kupası finalinde Beşiktaş'ı kaç kaç yendik?", opts: ["5-1", "3-0", "4-2", "2-1"], a: 0, note: "5-1." },
+        { id: "d10", clue: "Süper Kupa", q: "2024 Süper Kupa finalinde Beşiktaş'ı kaç kaç yendik?", opts: ["5-0", "3-1", "2-0", "4-1"], a: 0, note: "5-0." },
+        { id: "d11", clue: "Bayrak", q: "1996'da Kadıköy'de bayrak diken teknik adam kimdir?", opts: ["Graeme Souness", "Fatih Terim", "Lucescu", "Derwall"], a: 0, note: "Graeme Souness." },
+        { id: "d12", clue: "Son Dakika", q: "2013'te Kadıköy'de son dakika penaltısını kim kaçırdı?", opts: ["Selçuk İnan", "Burak Yılmaz", "Sneijder", "Drogba"], a: 0, note: "Selçuk İnan (1-0)." }
+      ],
+      transfer: [
+        { id: "t1", clue: "Bonservis • 2024", q: "Gabriel Sara hangi kulüpten transfer edildi?", opts: ["Norwich City", "Leeds United", "Fulham", "Burnley"], a: 0, note: "Norwich City'den alındı." },
+        { id: "t2", clue: "Kiralık • 2024", q: "Victor Osimhen hangi kulüpten kiralandı?", opts: ["Napoli", "Lille", "Inter", "Roma"], a: 0, note: "Napoli'den kiralandı." },
+        { id: "t3", clue: "Yıl: 2000", q: "2000'de Porto'dan kulüp rekoru bonservisle gelen kimdi?", opts: ["Mario Jardel", "Taffarel", "Popescu", "Capone"], a: 0, note: "Mario Jardel." },
+        { id: "t4", clue: "Forma: 23", q: "2022'de Arsenal'den alınan Uruguaylı orta saha kimdir?", opts: ["Lucas Torreira", "Vecino", "Nandez", "Laxalt"], a: 0, note: "Lucas Torreira." },
+        { id: "t5", clue: "Sağ Bek • 2024", q: "Bayern Münih'e rekor bonservisle giden bek kimdir?", opts: ["Sacha Boey", "Mariano", "Linnes", "Eboue"], a: 0, note: "Sacha Boey." },
+        { id: "t6", clue: "Sol Bek • 2024", q: "2024'te sağ/sol bek rotasyonuna katılan Alman kimdir?", opts: ["Derrick Köhn", "Nagatomo", "Saracchi", "Van Aanholt"], a: 0, note: "Derrick Köhn." },
+        { id: "t7", clue: "Stoper • 2023", q: "Tottenham'dan kadroya katılan Kolombiyalı stoper kimdir?", opts: ["Davinson Sanchez", "Yerry Mina", "Zapata", "Murillo"], a: 0, note: "Davinson Sanchez." },
+        { id: "t8", clue: "Yıl: 2013", q: "2013 kışında Inter'den transfer edilen yıldız kimdir?", opts: ["Wesley Sneijder", "Guarin", "Palacio", "Cambiasso"], a: 0, note: "Wesley Sneijder." },
+        { id: "t9", clue: "Yıl: 2011", q: "2011'de Lazio'dan gelen Uruguaylı kaleci kimdir?", opts: ["Fernando Muslera", "Carrizo", "Viera", "Silva"], a: 0, note: "Fernando Muslera." },
+        { id: "t10", clue: "2022 Yaz", q: "2022'de PSG'den kiralanan Arjantinli golcü kimdir?", opts: ["Mauro Icardi", "Higuain", "Pastore", "Di Maria"], a: 0, note: "Mauro Icardi." }
+      ]
+    };
+
+    const ALT_PROMPTS = {
+      kolay: "Kulüp tarihine dair hangi bilgi doğrudur?",
+      orta: "Sarı-kırmızılı tarihte bu ipucuna karşılık gelen seçenek hangisidir?",
+      zor: "Detay arşivinden doğru yanıtı seç.",
+      efsane: "Unutulmaz gecelerden hangisi doğrudur?",
+      derbi: "Derbi tarihine göre doğru seçenek hangisidir?",
+      transfer: "Transfer dönemine göre doğru bilgi hangisidir?"
+    };
+
+    function buildCatalog100(poolKey, target = CATALOG_TARGET) {
+      const base = BASE_BANK[poolKey].slice();
+      const out = base.slice();
+      let n = base.length + 1;
+      while (out.length < target) {
+        const src = base[(n - 1) % base.length];
+        const variant = (n - 1) % 2;
+        const qText = variant === 0 ? src.q : (ALT_PROMPTS[poolKey] || src.q);
+        out.push({
+          id: `${poolKey[0]}_gen_${n}`,
+          clue: src.clue,
+          q: qText,
+          opts: src.opts.slice(),
+          a: src.a,
+          note: src.note
+        });
+        n += 1;
+      }
+      return out;
+    }
+
+    const QUESTION_BANK = {
+      kolay:    buildCatalog100("kolay"),
+      orta:     buildCatalog100("orta"),
+      zor:      buildCatalog100("zor"),
+      efsane:   buildCatalog100("efsane"),
+      derbi:    buildCatalog100("derbi"),
+      transfer: buildCatalog100("transfer"),
+      ani_olum: [...buildCatalog100("zor", 50), ...buildCatalog100("efsane", 50)],
+      zaman_60: [...buildCatalog100("kolay", 35), ...buildCatalog100("orta", 35), ...buildCatalog100("derbi", 30)]
+    };
+
+    function seededRandom(seedStr) {
+      let h = 2166136261;
+      for (let i = 0; i < seedStr.length; i++) { h ^= seedStr.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return () => { h += 0x6D2B79F5; let t = Math.imul(h ^ (h >>> 15), 1 | h); t ^= t + Math.imul(t ^ (t >>> 7), 61 | t); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    }
+
+    function simulateBotDuel(roomCode, botKey, duelDeck) {
+      const prof = BOT_PROFILES[botKey] || BOT_PROFILES.none;
+      if (!prof.acc) return null;
+      const rng = seededRandom(`${roomCode.toUpperCase()}:${botKey}`);
+      let botScore = 0, botCorrects = 0, botRiskHits = 0, riskLeft = RISK_MAX_USES;
+      for (let i = 0; i < duelDeck.length; i++) {
+        const useRisk = riskLeft > 0 && rng() < prof.riskProb;
+        if (useRisk) riskLeft -= 1;
+        const ok = rng() < prof.acc;
+        if (ok) {
+          botCorrects += 1;
+          if (useRisk) botRiskHits += 1;
+          botScore += LEVEL_META.derbi.points * (useRisk ? 2 : 1) + (rng() < 0.5 ? 5 : 0);
+        }
+      }
+      return { room_code: roomCode.toUpperCase(), player_tag: `${prof.name} (Bot)`, score: botScore, corrects: botCorrects, risk_hits: botRiskHits, isBot: true };
+    }
+
+    const ACCOUNTS_KEY = "gs_quiz_accounts_v1";
+    const SESSION_KEY  = "gs_quiz_session_v1";
+    const SEEN_KEY     = "gs_quiz_seen_v2";
+    const DUELS_KEY    = "gs_quiz_duels_v1";
+    const REPORTS_KEY  = "gs_quiz_reports_v1";
+
+    let authMode = "login", boardTab = "career", currentUser = null, isOnlineLive = false, authBusy = false;
+    let leaderboardCache = [], boardSource = "Yerel", activeDuelRoom = null, activeBotKey = "tribun";
+
+    function hasOnlineConfig() { return ONLINE_CONFIG.enabled && !ONLINE_CONFIG.publishableKey.includes("SENIN_ANAHTARIN"); }
+    function normTag(t) { return t.trim().toLocaleLowerCase("tr"); }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c])); }
+    function shuffle(arr) { const c = arr.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
+    function careerRank(pts) { return pts >= 1500 ? "Avrupa Fatihi" : pts >= 600 ? "Ali Sami Yen Yolcusu" : "Florya Çaylağı"; }
+
+    function setConnStatus(live) {
+      isOnlineLive = live;
+      const dot = document.getElementById("connDot"), pill = document.getElementById("connPill");
+      if (dot) dot.className = `conn-dot ${live ? "live" : "local"}`;
+      if (pill) pill.innerHTML = `<span class="conn-dot ${live ? "live" : "local"}"></span>${live ? "Canlı" : "Yerel"}`;
+    }
+
+    async function fetchWithTimeout(url, options = {}, ms = 7000) {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), ms);
+      try { return await fetch(url, { ...options, signal: ctrl.signal }); }
+      finally { clearTimeout(t); }
+    }
+
+    async function sha256Hex(text) {
+      try {
+        if (window.crypto && window.crypto.subtle) {
+          const buf = new TextEncoder().encode(text);
+          const hash = await crypto.subtle.digest("SHA-256", buf);
+          return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, "0")).join("");
+        }
+      } catch {}
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i++) { h ^= text.charCodeAt(i); h = Math.imul(h, 16777619); }
+      return (h >>> 0).toString(16).padStart(8, "0").repeat(4);
+    }
+    function randomSalt() {
+      const a = new Uint8Array(8);
+      if (window.crypto && window.crypto.getRandomValues) crypto.getRandomValues(a);
+      else for (let i = 0; i < 8; i++) a[i] = Math.floor(Math.random() * 256);
+      return Array.from(a).map(b => b.toString(16).padStart(2, "0")).join("");
+    }
+    function readLocalAccounts() { try { return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}"); } catch { return {}; } }
+    function writeLocalAccounts(map) { try { localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(map)); } catch {} }
+
+    function mergeUserExtra(user) {
+      const local = readLocalAccounts()[normTag(user.tag)] || {};
+      return { ...user, badges: Array.from(new Set([...(local.badges || []), ...(user.badges || [])])), derby_score: Math.max(local.derby_score || 0, user.derby_score || 0) };
+    }
+
+    function sbHeaders(extra = {}) {
+      return { apikey: ONLINE_CONFIG.publishableKey, Authorization: `Bearer ${ONLINE_CONFIG.publishableKey}`, ...extra };
+    }
+
+    async function registerAccount(tag, password) {
+      const cleanTag = tag.trim(), key = normTag(cleanTag), salt = randomSalt(), password_hash = await sha256Hex(`${salt}:${password}`);
+      if (hasOnlineConfig()) {
+        try {
+          const check = await fetchWithTimeout(`${ONLINE_CONFIG.url}/rest/v1/gs_accounts?select=id&tag=ilike.${encodeURIComponent(cleanTag)}&limit=1`, { headers: sbHeaders() });
+          if (check.ok && (await check.json()).length > 0) return { ok: false, reason: "Bu Tag zaten kayıtlı! Giriş Yap sekmesini kullan." };
+          const ins = await fetchWithTimeout(`${ONLINE_CONFIG.url}/rest/v1/gs_accounts`, {
+            method: "POST",
+            headers: sbHeaders({ "Content-Type": "application/json", Prefer: "return=representation" }),
+            body: JSON.stringify({ tag: cleanTag, salt, password_hash, total_score: 0, best_corrects: 0, max_combo: 0, unlocked_levels: ["kolay"] })
+          });
+          if (ins.ok) { setConnStatus(true); return { ok: true, user: mergeUserExtra((await ins.json())[0]) }; }
+          const errTxt = await ins.text();
+          return { ok: false, reason: `Sunucu kaydı reddetti (${ins.status}). ${errTxt.slice(0, 90)}` };
+        } catch (e) {
+          return { ok: false, reason: e && e.name === "AbortError" ? "Sunucu zaman aşımına uğradı." : "Sunucuya bağlanılamadı." };
+        }
+      }
+      const map = readLocalAccounts();
+      if (map[key]) return { ok: false, reason: "Bu Tag zaten kayıtlı!" };
+      const user = { tag: cleanTag, salt, password_hash, total_score: 0, best_corrects: 0, max_combo: 0, unlocked_levels: ["kolay"], badges: [], derby_score: 0 };
+      map[key] = user; writeLocalAccounts(map); setConnStatus(false); return { ok: true, user };
+    }
+
+    async function loginAccount(tag, password) {
+      const cleanTag = tag.trim(), key = normTag(cleanTag);
+      if (hasOnlineConfig()) {
+        try {
+          const res = await fetchWithTimeout(`${ONLINE_CONFIG.url}/rest/v1/gs_accounts?select=*&tag=ilike.${encodeURIComponent(cleanTag)}&limit=1`, { headers: sbHeaders() });
+          if (res.ok) {
+            const rows = await res.json();
+            if (rows.length) {
+              const acc = rows[0];
+              if (await sha256Hex(`${acc.salt}:${password}`) !== acc.password_hash) return { ok: false, reason: "Şifre hatalı." };
+              setConnStatus(true);
+              const merged = mergeUserExtra(acc);
+              const map = readLocalAccounts(); map[key] = merged; writeLocalAccounts(map);
+              return { ok: true, user: merged };
+            }
+          }
+        } catch {}
+      }
+      const acc = readLocalAccounts()[key];
+      if (!acc) return { ok: false, reason: "Hesap bulunamadı. Kayıt Ol sekmesini dene." };
+      if (await sha256Hex(`${acc.salt}:${password}`) !== acc.password_hash) return { ok: false, reason: "Şifre hatalı." };
+      setConnStatus(false); return { ok: true, user: mergeUserExtra(acc) };
+    }
+
+    async function persistCareerProgress(gainedPts, corrects, roundMaxCombo, newUnlockedArr, lastLevelLabel, earnedBadges, derbyPts) {
+      if (!currentUser) return;
+      const nextTotal = (currentUser.total_score || 0) + gainedPts;
+      const nextBestCorr = Math.max(currentUser.best_corrects || 0, corrects);
+      const nextMaxCombo = Math.max(currentUser.max_combo || 0, roundMaxCombo);
+      const nextDerby = Math.max(currentUser.derby_score || 0, derbyPts || 0);
+      const mergedLevels = Array.from(new Set([...(currentUser.unlocked_levels || ["kolay"]), ...newUnlockedArr]));
+      const mergedBadges = Array.from(new Set([...(currentUser.badges || []), ...(earnedBadges || [])]));
+      currentUser = { ...currentUser, total_score: nextTotal, best_corrects: nextBestCorr, max_combo: nextMaxCombo, unlocked_levels: mergedLevels, badges: mergedBadges, derby_score: nextDerby };
+      localStorage.setItem(SESSION_KEY, currentUser.tag);
+      const map = readLocalAccounts();
+      map[normTag(currentUser.tag)] = { ...(map[normTag(currentUser.tag)] || {}), ...currentUser };
+      writeLocalAccounts(map);
+
+      if (hasOnlineConfig() && currentUser.id) {
+        try {
+          const r = await fetchWithTimeout(`${ONLINE_CONFIG.url}/rest/v1/gs_accounts?id=eq.${currentUser.id}`, {
+            method: "PATCH",
+            headers: sbHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }),
+            body: JSON.stringify({ total_score: nextTotal, best_corrects: nextBestCorr, max_combo: nextMaxCombo, unlocked_levels: mergedLevels, last_level: lastLevelLabel, updated_at: new Date().toISOString() })
+          });
+          if (r.ok) setConnStatus(true);
+        } catch {}
+      }
+      await refreshLeaderboard();
+    }
+
+    async function refreshLeaderboard() {
+      const localList = Object.values(readLocalAccounts()).map(u => ({ tag: u.tag, total_score: u.total_score || 0, max_combo: u.max_combo || 0, derby_score: u.derby_score || 0 }));
+      leaderboardCache = localList; boardSource = "Yerel"; setConnStatus(false);
+      if (!hasOnlineConfig()) return;
+      try {
+        const res = await fetchWithTimeout(`${ONLINE_CONFIG.url}/rest/v1/gs_accounts?select=tag,total_score,max_combo&order=total_score.desc&limit=20`, { headers: sbHeaders() });
+        if (!res.ok) return;
+        const rows = await res.json();
+        leaderboardCache = rows.map(r => {
+          const loc = localList.find(x => normTag(x.tag) === normTag(r.tag));
+          return { tag: r.tag, total_score: r.total_score || 0, max_combo: r.max_combo || 0, derby_score: loc ? loc.derby_score : 0 };
+        });
+        boardSource = "Canlı"; setConnStatus(true);
+      } catch {}
+    }
+
+    async function saveDuelResult(roomCode, duelScore, duelCorrects, duelRiskHits, qIds) {
+      const entry = { room_code: roomCode.toUpperCase(), player_tag: currentUser.tag, score: duelScore, corrects: duelCorrects, risk_hits: duelRiskHits, question_ids: qIds, created_at: new Date().toISOString() };
+      const all = JSON.parse(localStorage.getItem(DUELS_KEY) || "[]"); all.push(entry); localStorage.setItem(DUELS_KEY, JSON.stringify(all));
+      if (hasOnlineConfig()) {
+        try { await fetchWithTimeout(`${ONLINE_CONFIG.url}/rest/v1/gs_duels`, { method: "POST", headers: sbHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }), body: JSON.stringify(entry) }); } catch {}
+      }
+    }
+
+    async function fetchDuelRoom(roomCode) {
+      const code = roomCode.trim().toUpperCase();
+      let list = JSON.parse(localStorage.getItem(DUELS_KEY) || "[]").filter(d => d.room_code === code);
+      if (hasOnlineConfig()) {
+        try {
+          const res = await fetchWithTimeout(`${ONLINE_CONFIG.url}/rest/v1/gs_duels?room_code=eq.${encodeURIComponent(code)}&order=score.desc`, { headers: sbHeaders() });
+          if (res.ok) { const remote = await res.json(); if (remote.length) list = remote; }
+        } catch {}
+      }
+      return list;
+    }
+
+    async function reportQuestion(item, levelKey) {
+      const rec = { question_id: item.id, level_key: levelKey, reporter_tag: currentUser ? currentUser.tag : "Misafir", reason: "Muğlak / kontrol edilmeli" };
+      const all = JSON.parse(localStorage.getItem(REPORTS_KEY) || "[]"); all.push(rec); localStorage.setItem(REPORTS_KEY, JSON.stringify(all));
+      if (hasOnlineConfig()) {
+        try { await fetchWithTimeout(`${ONLINE_CONFIG.url}/rest/v1/gs_question_reports`, { method: "POST", headers: sbHeaders({ "Content-Type": "application/json", Prefer: "return=minimal" }), body: JSON.stringify(rec) }); } catch {}
+      }
+    }
+
+    let soundEnabled = true, musicEnabled = true, audioCtx = null, musicTimerId = null, musicStep = 0;
+    const MUSIC_PACKS = {
+      kolay:  { tempo: 290, bassType: "triangle", leadType: "sawtooth", bass: [130.81,0,130.81,0,146.83,0,130.81,0], lead: [261.63,329.63,392,329.63,293.66,261.63,329.63,392] },
+      orta:   { tempo: 245, bassType: "triangle", leadType: "square",   bass: [146.83,0,196,0,164.81,0,220,0], lead: [293.66,440,523.25,440,392,349.23,440,587.33] },
+      zor:    { tempo: 205, bassType: "sawtooth", leadType: "triangle", bass: [110,110,130.81,110,146.83,123.47], lead: [440,523.25,493.88,587.33,523.25,440] },
+      efsane: { tempo: 175, bassType: "sawtooth", leadType: "sawtooth", bass: [98,196,110,220,130.81,261.63], lead: [587.33,659.25,783.99,880,783.99,659.25] },
+      derbi:  { tempo: 190, bassType: "sawtooth", leadType: "square",   bass: [110,0,146.83,130.81,164.81,146.83], lead: [523.25,659.25,783.99,587.33,783.99,880] }
+    };
+    function ensureAudio() { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null; if (!audioCtx) audioCtx = new Ctx(); if (audioCtx.state === "suspended") audioCtx.resume(); return audioCtx; }
+    function playTone(freq, duration = 0.14, type = "sine", gainVal = 0.14, delay = 0) { if (!soundEnabled) return; const ctx = ensureAudio(); if (!ctx) return; const now = ctx.currentTime + delay, osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, now); gain.gain.setValueAtTime(gainVal, now); gain.gain.exponentialRampToValueAtTime(0.001, now + duration); osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration); }
+    function playMusicNote(freq, duration, type, gainVal) { if (!musicEnabled) return; const ctx = ensureAudio(); if (!ctx) return; const now = ctx.currentTime, osc = ctx.createOscillator(), gain = ctx.createGain(); osc.type = type; osc.frequency.setValueAtTime(freq, now); gain.gain.setValueAtTime(gainVal, now); gain.gain.exponentialRampToValueAtTime(0.001, now + duration); osc.connect(gain); gain.connect(ctx.destination); osc.start(now); osc.stop(now + duration); }
+    function startBgMusic() {
+      stopBgMusic(); if (!musicEnabled) return; ensureAudio();
+      const pack = MUSIC_PACKS[selectedLevel] || MUSIC_PACKS.efsane; musicStep = 0;
+      musicTimerId = setInterval(() => {
+        if (!musicEnabled) return;
+        const i = musicStep % pack.lead.length, b = pack.bass[musicStep % pack.bass.length];
+        if (b > 0) playMusicNote(b, 0.18, pack.bassType, 0.09);
+        if (pack.lead[i] > 0) playMusicNote(pack.lead[i], 0.16, pack.leadType, 0.05);
+        musicStep += 1;
+      }, pack.tempo);
+    }
+    function stopBgMusic() { if (musicTimerId) { clearInterval(musicTimerId); musicTimerId = null; } }
+    const sfx = {
+      click: () => playTone(520, 0.06, "triangle", 0.1),
+      joker: () => { playTone(620, 0.08, "sine", 0.12, 0); playTone(920, 0.14, "sine", 0.12, 0.09); },
+      ring: () => { playTone(740, 0.11, "sine", 0.12, 0); playTone(980, 0.11, "sine", 0.12, 0.14); },
+      correct: () => { playTone(523.25, 0.1, "triangle", 0.14, 0); playTone(659.25, 0.1, "triangle", 0.14, 0.1); playTone(783.99, 0.2, "triangle", 0.15, 0.2); },
+      wrong: () => { playTone(260, 0.16, "sawtooth", 0.1, 0); playTone(185, 0.24, "sawtooth", 0.1, 0.15); },
+      tick: () => playTone(1040, 0.05, "square", 0.06),
+      finish: () => { playTone(587.33, 0.12, "triangle", 0.14, 0); playTone(783.99, 0.12, "triangle", 0.14, 0.12); playTone(1046.5, 0.28, "triangle", 0.15, 0.24); }
+    };
+
+    const appCard = document.getElementById("appCard"), stage = document.getElementById("stage"), playerPill = document.getElementById("playerPill"), careerPill = document.getElementById("careerPill"), levelPill = document.getElementById("levelPill"), qCountEl = document.getElementById("qCount"), comboPill = document.getElementById("comboPill"), timerPill = document.getElementById("timerPill"), scorePill = document.getElementById("scorePill"), progressEl = document.getElementById("progress"), soundBtn = document.getElementById("soundBtn"), musicBtn = document.getElementById("musicBtn");
+    soundBtn.addEventListener("click", () => { soundEnabled = !soundEnabled; soundBtn.textContent = `Ses: ${soundEnabled ? "Açık" : "Kapalı"}`; });
+    musicBtn.addEventListener("click", () => { musicEnabled = !musicEnabled; musicBtn.textContent = `Müzik: ${musicEnabled ? "Açık" : "Kapalı"}`; if (musicEnabled && deck.length) startBgMusic(); else stopBgMusic(); });
+
+    let selectedLevel = "kolay", deck = [], index = 0, score = 0, correctCount = 0, combo = 0, maxCombo = 0, answered = false;
+    let used5050 = false, usedPhone = false, usedAudience = false, usedTimePlus = false, usedDouble = false, usedSwap = false, usedVar = false, usedClue = false;
+    let riskLeft = RISK_MAX_USES, riskHits = 0, risk2xArmed = false, doubleChanceArmed = false, phonePicking = false;
+    let eliminatedIndices = new Set(), timeLeft = 0, timerId = null, freezeUntil = 0, roundEnded = false;
+
+    function syncHud() {
+      playerPill.textContent = `Tag: ${currentUser ? currentUser.tag : "-"}`;
+      careerPill.textContent = `Kariyer: ${currentUser ? (currentUser.total_score || 0) : 0}`;
+      comboPill.textContent = `Combo: ${combo}`;
+      comboPill.classList.toggle("hot", combo >= 3);
+      appCard.classList.toggle("combo-aura", combo >= 5);
+      scorePill.textContent = `Tur: ${score}`;
+    }
+    function syncTheme() { document.body.classList.toggle("derby-mode", Boolean(currentUser && selectedLevel === "derbi")); }
+
+    function pickDeck(level, count) {
+      const pool = QUESTION_BANK[level] || QUESTION_BANK.kolay;
+      const seenMap = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}");
+      const seen = new Set(Array.isArray(seenMap[level]) ? seenMap[level] : []);
+      const unseen = shuffle(pool.filter(q => !seen.has(q.id)));
+      const usedPrompt = new Set();
+      const chosen = [];
+
+      for (const q of unseen) {
+        if (chosen.length >= count) break;
+        if (usedPrompt.has(q.q) && unseen.length - chosen.length > count - chosen.length) continue;
+        chosen.push(q);
+        usedPrompt.add(q.q);
+      }
+      if (chosen.length < count) {
+        const rest = shuffle(pool.filter(q => !chosen.some(c => c.id === q.id)));
+        while (chosen.length < count && rest.length) chosen.push(rest.pop());
+      }
+
+      const nextSeen = Array.from(seen).concat(chosen.map(x => x.id));
+      seenMap[level] = nextSeen.length >= pool.length ? chosen.map(x => x.id) : nextSeen;
+      localStorage.setItem(SEEN_KEY, JSON.stringify(seenMap));
+      return chosen;
+    }
+
+    function stopTimer() { if (timerId) { clearInterval(timerId); timerId = null; } }
+    function updateTimerPill() {
+      const frozen = Date.now() < freezeUntil;
+      timerPill.textContent = frozen ? `VAR: ${Math.max(0, timeLeft)}s` : `Süre: ${Math.max(0, timeLeft)}s`;
+      timerPill.classList.toggle("frozen", frozen);
+      timerPill.classList.remove("warn", "danger");
+      if (!frozen && timeLeft <= 5) timerPill.classList.add("danger");
+      else if (!frozen && timeLeft <= 10) timerPill.classList.add("warn");
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!(selectedLevel === "zaman_60" && index > 0)) timeLeft = LEVEL_META[selectedLevel].seconds;
+      updateTimerPill();
+      timerId = setInterval(() => {
+        if (answered || roundEnded) return;
+        if (Date.now() < freezeUntil) { updateTimerPill(); return; }
+        timeLeft -= 1; updateTimerPill();
+        if (timeLeft > 0 && timeLeft <= 5) sfx.tick();
+        if (timeLeft <= 0) {
+          stopTimer();
+          if (selectedLevel === "zaman_60") renderResult();
+          else handleTimeout();
+        }
+      }, 1000);
+    }
+
+    function renderBoardHtml() {
+      const sorted = [...leaderboardCache].sort((a, b) =>
+        boardTab === "combo" ? (b.max_combo - a.max_combo) : boardTab === "derbi" ? (b.derby_score - a.derby_score) : (b.total_score - a.total_score)
+      );
+      return `
+        <div class="board" id="boardSlot">
+          <div class="board-top">
+            <h3>Liderlik Tablosu — ${escapeHtml(boardSource)}</h3>
+            <div class="board-tabs">
+              <button type="button" class="tab-btn ${boardTab === "career" ? "active" : ""}" data-btab="career">Toplam Kariyer</button>
+              <button type="button" class="tab-btn ${boardTab === "combo" ? "active" : ""}" data-btab="combo">En Yüksek Combo</button>
+              <button type="button" class="tab-btn ${boardTab === "derbi" ? "active" : ""}" data-btab="derbi">Derbi Krallığı</button>
+            </div>
+          </div>
+          <table><thead><tr><th>#</th><th>Tag</th><th>Rütbe</th><th>Max Combo</th><th>Derbi</th><th>Toplam</th></tr></thead><tbody>
+            ${sorted.length ? sorted.slice(0, 10).map((r, i) => `<tr><td>${i + 1}</td><td>${escapeHtml(r.tag)}</td><td>${careerRank(r.total_score)}</td><td>x${r.max_combo}</td><td>${r.derby_score || 0}</td><td><strong>${r.total_score}</strong></td></tr>`).join("") : `<tr><td colspan="6">Henüz kayıt yok.</td></tr>`}
+          </tbody></table>
+        </div>`;
+    }
+
+    function bindBoardTabs() {
+      stage.querySelectorAll("[data-btab]").forEach(b => b.addEventListener("click", () => {
+        boardTab = b.dataset.btab;
+        const s = document.getElementById("boardSlot");
+        if (s) { s.outerHTML = renderBoardHtml(); bindBoardTabs(); }
+      }));
+    }
+
+    function renderAuth() {
+      stopTimer(); stopBgMusic(); deck = []; combo = 0; score = 0; activeDuelRoom = null; authBusy = false; syncTheme(); syncHud();
+      levelPill.textContent = "Mod: Giriş"; qCountEl.textContent = "Soru: 0/10"; timerPill.textContent = "Süre: --s"; progressEl.style.width = "0%";
+      stage.innerHTML = `
+        <h1>Kariyer Girişi</h1>
+        <p class="sub"><strong>Tag</strong> ve şifrenle giriş yap; kariyer puanın, rozetlerin ve düello kayıtların saklansın.</p>
+        <div class="auth-tabs">
+          <button type="button" class="tab-btn ${authMode === "login" ? "active" : ""}" id="tabLogin">Giriş Yap</button>
+          <button type="button" class="tab-btn ${authMode === "register" ? "active" : ""}" id="tabRegister">Kayıt Ol</button>
+        </div>
+        <div class="grid-2">
+          <div><label for="authTag">Oyuncu Tag'i</label><input id="authTag" type="text" maxlength="20" placeholder="Örn: Baran24" /></div>
+          <div><label for="authPass">Şifre</label><input id="authPass" type="password" maxlength="40" placeholder="En az 4 karakter" /></div>
+        </div>
+        <div class="error" id="authErr"></div>
+        <button type="button" class="primary" id="authSubmit">${authMode === "login" ? "Giriş Yap" : "Hesap Oluştur"}</button>
+        ${renderBoardHtml()}`;
+      bindBoardTabs();
+
+      const submitBtn = document.getElementById("authSubmit");
+      const runAuth = async () => {
+        if (authBusy) return;
+        const tag = document.getElementById("authTag").value.trim();
+        const pass = document.getElementById("authPass").value;
+        const err = document.getElementById("authErr");
+        err.textContent = "";
+        if (tag.length < 2) { err.textContent = "En az 2 karakterli Tag gir."; return; }
+        if (pass.length < 4) { err.textContent = "Şifre en az 4 karakter olmalı."; return; }
+        authBusy = true; submitBtn.disabled = true;
+        submitBtn.textContent = authMode === "login" ? "Giriş yapılıyor..." : "Oluşturuluyor...";
+        try {
+          const res = authMode === "login" ? await loginAccount(tag, pass) : await registerAccount(tag, pass);
+          if (!res.ok) { sfx.wrong(); err.textContent = res.reason || "İşlem başarısız."; return; }
+          sfx.correct(); currentUser = res.user; localStorage.setItem(SESSION_KEY, currentUser.tag); renderLobby();
+        } catch {
+          err.textContent = "Beklenmeyen bir hata oluştu.";
+        } finally {
+          authBusy = false;
+          if (document.getElementById("authSubmit")) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = authMode === "login" ? "Giriş Yap" : "Hesap Oluştur";
+          }
+        }
+      };
+
+      document.getElementById("tabLogin").addEventListener("click", () => { authMode = "login"; renderAuth(); });
+      document.getElementById("tabRegister").addEventListener("click", () => { authMode = "register"; renderAuth(); });
+      submitBtn.addEventListener("click", runAuth);
+      ["authTag", "authPass"].forEach(id => document.getElementById(id).addEventListener("keydown", e => { if (e.key === "Enter") runAuth(); }));
+      refreshLeaderboard().then(() => { const s = document.getElementById("boardSlot"); if (s) { s.outerHTML = renderBoardHtml(); bindBoardTabs(); } });
+    }
+
+    function renderLobby() {
+      stopTimer(); stopBgMusic(); deck = []; combo = 0; score = 0; roundEnded = false; syncTheme(); syncHud();
+      const unlocked = new Set(currentUser.unlocked_levels || ["kolay"]); unlocked.add("kolay");
+      const earned = new Set(currentUser.badges || []);
+      levelPill.textContent = "Mod: Lobi"; qCountEl.textContent = "Soru: 0/10"; timerPill.textContent = "Süre: --s"; progressEl.style.width = "0%";
+
+      stage.innerHTML = `
+        <div class="profile-strip">
+          <div>
+            <strong>${escapeHtml(currentUser.tag)} • ${careerRank(currentUser.total_score || 0)}</strong>
+            <span>Kariyer: <strong>${currentUser.total_score || 0}</strong> • Max Combo: <strong>x${currentUser.max_combo || 0}</strong> • Derbi: <strong>${currentUser.derby_score || 0}</strong></span>
+          </div>
+          <button type="button" class="secondary" id="logoutBtn">Çıkış Yap</button>
+        </div>
+        <div class="badges">${BADGE_DEFS.map(b => `<div class="badge ${earned.has(b.id) ? "earned" : ""}" title="${escapeHtml(b.desc)}">${earned.has(b.id) ? "★ " : "☆ "}${escapeHtml(b.label)}</div>`).join("")}</div>
+        <label>Oyun Modu Seç (Her modda 100 soru havuzu)</label>
+        <div class="levels">
+          ${LEVEL_ORDER.map(key => {
+            const meta = LEVEL_META[key], isSpecial = ["derbi","transfer","ani_olum","zaman_60"].includes(key), isOpen = isSpecial || unlocked.has(key);
+            return `<button type="button" class="lvl-btn ${selectedLevel === key ? "active" : ""} ${isSpecial ? "special" : ""} ${isOpen ? "" : "locked"}" data-level="${key}">${isOpen ? "" : "🔒 "}${meta.label}<small>${meta.desc}</small></button>`;
+          }).join("")}
+        </div>
+        <div class="duel-box">
+          <label style="margin-bottom:8px;">5 Soruluk Arkadaş / Bot Düellosu</label>
+          <div class="duel-controls">
+            <input id="duelCodeInput" type="text" maxlength="10" placeholder="Oda Kodu (Örn: ASLAN5)" value="${escapeHtml(activeDuelRoom || "")}" />
+            <select id="duelBotSelect">
+              ${Object.entries(BOT_PROFILES).map(([k, p]) => `<option value="${k}" ${activeBotKey === k ? "selected" : ""}>${escapeHtml(p.label)}</option>`).join("")}
+            </select>
+            <div class="actions">
+              <button type="button" class="primary" id="startDuelBtn">Düelloya Gir</button>
+              <button type="button" class="secondary" id="checkDuelBtn">Skoru Gör</button>
+            </div>
+          </div>
+          <div id="duelStatus" class="sub" style="margin:0;">Rakip yoksa bot seç; bot skorları veritabanına yazılmaz, sadece VS ekranında görünür.</div>
+        </div>
+        <div class="error" id="err"></div>
+        <div class="actions"><button type="button" class="primary" id="startBtn">Turu Başlat</button></div>
+        ${renderBoardHtml()}`;
+      bindBoardTabs();
+
+      document.getElementById("logoutBtn").addEventListener("click", () => { localStorage.removeItem(SESSION_KEY); currentUser = null; renderAuth(); });
+      stage.querySelectorAll(".lvl-btn").forEach(btn => btn.addEventListener("click", () => {
+        const lvl = btn.dataset.level;
+        if (!["derbi","transfer","ani_olum","zaman_60"].includes(lvl) && !unlocked.has(lvl)) { sfx.wrong(); document.getElementById("err").textContent = "Önceki seviyede %90 başarı yapmalısın."; return; }
+        sfx.click(); selectedLevel = lvl; renderLobby();
+      }));
+      document.getElementById("startBtn").addEventListener("click", () => { activeDuelRoom = null; startQuiz(false); });
+      document.getElementById("startDuelBtn").addEventListener("click", () => {
+        const code = (document.getElementById("duelCodeInput").value || "ASLAN5").trim().toUpperCase();
+        activeBotKey = document.getElementById("duelBotSelect").value || "tribun";
+        activeDuelRoom = code; selectedLevel = "derbi"; startQuiz(true);
+      });
+      document.getElementById("checkDuelBtn").addEventListener("click", async () => {
+        const code = (document.getElementById("duelCodeInput").value || "ASLAN5").trim().toUpperCase();
+        const rows = await fetchDuelRoom(code);
+        document.getElementById("duelStatus").innerHTML = rows.length
+          ? `<div class="duel-vs">${rows.slice(0,2).map((r,i)=>`<div class="duel-card"><strong>${escapeHtml(r.player_tag)}</strong><div>${r.score} puan • ${r.corrects}/5 • 2x: ${r.risk_hits}</div></div>${i===0&&rows.length>1?`<strong>VS</strong>`:""}`).join("")}</div>`
+          : `<strong>${escapeHtml(code)}</strong> odasında henüz kayıt yok.`;
+      });
+      refreshLeaderboard().then(() => { const s = document.getElementById("boardSlot"); if (s) { s.outerHTML = renderBoardHtml(); bindBoardTabs(); } });
+    }
+
+    function startQuiz(isDuel) {
+      syncTheme(); roundEnded = false;
+      const count = isDuel ? DUEL_SIZE : (selectedLevel === "zaman_60" ? 30 : ROUND_SIZE);
+      deck = pickDeck(selectedLevel, count);
+      index = 0; score = 0; correctCount = 0; combo = 0; maxCombo = 0; riskHits = 0; riskLeft = RISK_MAX_USES;
+      used5050 = usedPhone = usedAudience = usedTimePlus = usedDouble = usedSwap = usedVar = usedClue = false;
+      levelPill.textContent = isDuel ? `Düello: ${activeDuelRoom}` : `Mod: ${LEVEL_META[selectedLevel].label}`;
+      startBgMusic(); renderQuestion();
+    }
+
+    function disableControls() {
+      ["btn5050","btnPhone","btnAudience","btnTimePlus","btnDouble","btnSwap","btnVar","btnRisk2x","btnClue"].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = true; });
+    }
+
+    function renderQuestion() {
+      if (roundEnded || index >= deck.length) { renderResult(); return; }
+      answered = false; phonePicking = false; doubleChanceArmed = false; risk2xArmed = false; eliminatedIndices = new Set();
+      const item = deck[index], total = activeDuelRoom ? DUEL_SIZE : (selectedLevel === "zaman_60" ? deck.length : ROUND_SIZE);
+      qCountEl.textContent = `Soru: ${index + 1}/${total}`; progressEl.style.width = `${((index + 1) / total) * 100}%`; syncHud();
+
+      stage.innerHTML = `
+        <div class="q-header">
+          <p class="question">${index + 1}. ${escapeHtml(item.q)}</p>
+          <button type="button" class="risk-btn" id="btnRisk2x" ${riskLeft <= 0 ? "disabled" : ""}>2x Risk (${riskLeft}/${RISK_MAX_USES})</button>
+        </div>
+        <div class="clue-bar">
+          <button type="button" class="btn-mini" id="btnClue" ${usedClue ? "disabled" : ""}>İpucu Kartı</button>
+          <span class="clue-chip" id="clueText" style="display:none;">${escapeHtml(item.clue || "Kadro notu")}</span>
+          <button type="button" class="btn-mini" id="btnReport">Soruyu Raporla</button>
+        </div>
+        <div class="lifelines">
+          <button type="button" class="life-btn" id="btn5050" ${used5050 ? "disabled" : ""}>50/50</button>
+          <button type="button" class="life-btn" id="btnPhone" ${usedPhone ? "disabled" : ""}>Telefon</button>
+          <button type="button" class="life-btn" id="btnAudience" ${usedAudience ? "disabled" : ""}>Taraftar</button>
+          <button type="button" class="life-btn" id="btnTimePlus" ${usedTimePlus || selectedLevel === "zaman_60" ? "disabled" : ""}>+10 sn</button>
+          <button type="button" class="life-btn" id="btnDouble" ${usedDouble ? "disabled" : ""}>Çift Cevap</button>
+          <button type="button" class="life-btn" id="btnSwap" ${usedSwap ? "disabled" : ""}>Pas</button>
+          <button type="button" class="life-btn" id="btnVar" ${usedVar ? "disabled" : ""}>VAR İtirazı</button>
+        </div>
+        <div id="helperSlot"></div>
+        <div class="options" id="optsBox">
+          ${item.opts.map((opt, i) => `<button type="button" class="opt" data-i="${i}"><span class="opt-key">${["A","B","C","D"][i]}</span><span>${escapeHtml(opt)}</span></button>`).join("")}
+        </div>
+        <div class="footer">
+          <div class="feedback" id="feedback">Şık seç, 2x Risk aç veya joker kullan.</div>
+          <button type="button" class="primary" id="nextBtn" style="display:none;">${index + 1 === total ? "Sonucu Gör" : "Sonraki Soru"}</button>
+        </div>`;
+
+      document.getElementById("btnClue").addEventListener("click", () => { usedClue = true; sfx.joker(); document.getElementById("btnClue").disabled = true; document.getElementById("clueText").style.display = "inline-block"; });
+      document.getElementById("btnReport").addEventListener("click", async () => { await reportQuestion(item, selectedLevel); document.getElementById("btnReport").textContent = "Raporlandı ✓"; document.getElementById("btnReport").disabled = true; });
+      document.getElementById("btnRisk2x").addEventListener("click", () => { if (answered || riskLeft <= 0) return; risk2xArmed = !risk2xArmed; sfx.joker(); const b = document.getElementById("btnRisk2x"); b.classList.toggle("active", risk2xArmed); b.textContent = risk2xArmed ? `2x Aktif (${riskLeft}/${RISK_MAX_USES})` : `2x Risk (${riskLeft}/${RISK_MAX_USES})`; document.getElementById("optsBox").classList.toggle("risk-armed", risk2xArmed); });
+      document.getElementById("btn5050").addEventListener("click", () => { if (used5050) return; used5050 = true; sfx.joker(); shuffle([0,1,2,3].filter(i => i !== item.a)).slice(0,2).forEach(i => eliminatedIndices.add(i)); stage.querySelectorAll("button.opt").forEach(b => { if (eliminatedIndices.has(Number(b.dataset.i))) { b.disabled = true; b.classList.add("eliminated"); } }); document.getElementById("btn5050").disabled = true; });
+      document.getElementById("btnPhone").addEventListener("click", () => { if (usedPhone || phonePicking) return; phonePicking = true; sfx.click(); document.getElementById("helperSlot").innerHTML = `<div class="info-box"><div class="who">Telefon Jokeri</div><div class="phone-choices">${PHONE_LEGENDS.map(p => `<button type="button" class="phone-pick" data-id="${p.id}">${p.name}<small>${p.role}</small></button>`).join("")}</div></div>`; document.getElementById("helperSlot").querySelectorAll(".phone-pick").forEach(btn => btn.addEventListener("click", () => { usedPhone = true; phonePicking = false; sfx.ring(); const lg = PHONE_LEGENDS.find(x => x.id === btn.dataset.id) || PHONE_LEGENDS[0]; const sug = Math.random() < lg.accuracy ? item.a : shuffle([0,1,2,3].filter(i => i !== item.a && !eliminatedIndices.has(i)))[0] ?? item.a; document.getElementById("btnPhone").disabled = true; document.getElementById("helperSlot").innerHTML = `<div class="info-box"><div class="who">${escapeHtml(lg.name)}</div><div>"${escapeHtml(lg.quote)} ${["A","B","C","D"][sug]} (${escapeHtml(item.opts[sug])})."</div></div>`; })); });
+      document.getElementById("btnAudience").addEventListener("click", () => { if (usedAudience) return; usedAudience = true; sfx.joker(); const pct = [5,5,5,5]; pct[item.a] = 68; document.getElementById("btnAudience").disabled = true; document.getElementById("helperSlot").innerHTML = `<div class="info-box"><div class="who">Taraftar Jokeri</div><div class="aud-grid">${[0,1,2,3].map(i => `<div class="aud-row"><strong>${["A","B","C","D"][i]}</strong><div class="aud-track"><div class="aud-fill" style="width:${pct[i]}%;"></div></div><span>%${pct[i]}</span></div>`).join("")}</div></div>`; });
+      document.getElementById("btnTimePlus").addEventListener("click", () => { if (usedTimePlus) return; usedTimePlus = true; sfx.joker(); timeLeft += 10; updateTimerPill(); document.getElementById("btnTimePlus").disabled = true; });
+      document.getElementById("btnDouble").addEventListener("click", () => { if (usedDouble) return; usedDouble = true; doubleChanceArmed = true; sfx.joker(); document.getElementById("btnDouble").classList.add("armed"); document.getElementById("btnDouble").disabled = true; });
+      document.getElementById("btnSwap").addEventListener("click", () => { if (usedSwap) return; usedSwap = true; sfx.joker(); const alt = QUESTION_BANK[selectedLevel].find(q => !deck.some(d => d.id === q.id)); if (alt) { deck[index] = alt; renderQuestion(); } });
+      document.getElementById("btnVar").addEventListener("click", () => { if (usedVar) return; usedVar = true; freezeUntil = Date.now() + 5000; sfx.joker(); document.getElementById("btnVar").disabled = true; document.getElementById("helperSlot").innerHTML = `<div class="info-box"><div class="who">VAR İncelemesi (5 sn Dondu)</div><div>Not: ${escapeHtml(item.note)}</div></div>`; updateTimerPill(); });
+      stage.querySelectorAll("button.opt").forEach(btn => btn.addEventListener("click", () => pick(Number(btn.dataset.i))));
+      document.getElementById("nextBtn").addEventListener("click", () => { index += 1; if (index < total) renderQuestion(); else renderResult(); });
+      startTimer();
+    }
+
+    function handleTimeout() {
+      answered = true; combo = 0; sfx.wrong();
+      if (risk2xArmed) riskLeft = Math.max(0, riskLeft - 1);
+      appCard.classList.add("shake-hit"); setTimeout(() => appCard.classList.remove("shake-hit"), 260);
+      const item = deck[index];
+      stage.querySelectorAll("button.opt").forEach((b, i) => { b.disabled = true; if (i === item.a) b.classList.add("correct"); });
+      disableControls();
+      document.getElementById("feedback").textContent = `Süre doldu! ${item.note}`;
+      if (selectedLevel === "ani_olum") { roundEnded = true; setTimeout(renderResult, 900); }
+      else document.getElementById("nextBtn").style.display = "inline-block";
+    }
+
+    function pick(choice) {
+      if (answered || eliminatedIndices.has(choice)) return;
+      const item = deck[index];
+      if (choice !== item.a && doubleChanceArmed) {
+        doubleChanceArmed = false; eliminatedIndices.add(choice); sfx.wrong();
+        const wb = stage.querySelector(`button.opt[data-i="${choice}"]`); if (wb) { wb.disabled = true; wb.classList.add("wrong"); }
+        document.getElementById("feedback").textContent = "İlk şık yanlış, Çift Cevap ile bir şık daha dene."; return;
+      }
+      answered = true;
+      if (selectedLevel !== "zaman_60") stopTimer();
+      const wasRisk = risk2xArmed; if (wasRisk) riskLeft = Math.max(0, riskLeft - 1);
+      stage.querySelectorAll("button.opt").forEach((b, i) => { b.disabled = true; if (i === item.a) b.classList.add("correct"); if (i === choice && choice !== item.a) b.classList.add("wrong"); });
+      disableControls();
+      const fb = document.getElementById("feedback");
+
+      if (choice === item.a) {
+        combo += 1; maxCombo = Math.max(maxCombo, combo); correctCount += 1;
+        if (wasRisk) riskHits += 1;
+        const mult = selectedLevel === "ani_olum" ? (1 + index * 0.25) : 1;
+        const base = Math.round(LEVEL_META[selectedLevel].points * mult * (wasRisk ? 2 : 1));
+        const speedBonus = timeLeft >= Math.ceil(LEVEL_META[selectedLevel].seconds / 2) ? 5 : 0;
+        const comboBonus = combo === 3 ? 15 : combo === 5 ? 30 : combo === 7 ? 50 : 0;
+        const gained = base + speedBonus + comboBonus;
+        score += gained; sfx.correct();
+        const chants = ["Gol! Gol! Gol!", "Sarı-kırmızı fırtına!", "Cimbom sahnede!"];
+        fb.textContent = `${chants[index % chants.length]} +${gained} — ${item.note}`;
+        syncHud();
+        const total = activeDuelRoom ? DUEL_SIZE : (selectedLevel === "zaman_60" ? deck.length : ROUND_SIZE);
+        if (selectedLevel === "zaman_60") { index += 1; setTimeout(() => index < total ? renderQuestion() : renderResult(), 450); return; }
+        document.getElementById("nextBtn").style.display = "inline-block";
+      } else {
+        combo = 0; sfx.wrong();
+        appCard.classList.add("shake-hit"); setTimeout(() => appCard.classList.remove("shake-hit"), 260);
+        fb.textContent = `Yanlış${wasRisk ? " (2x hakkı harcandı)" : ""}. ${item.note}`;
+        syncHud();
+        if (selectedLevel === "ani_olum") { roundEnded = true; setTimeout(renderResult, 1000); }
+        else document.getElementById("nextBtn").style.display = "inline-block";
+      }
+    }
+
+    async function renderResult() {
+      stopTimer(); stopBgMusic(); sfx.finish(); timerPill.classList.remove("warn", "danger", "frozen"); progressEl.style.width = "100%";
+      const total = activeDuelRoom ? DUEL_SIZE : ROUND_SIZE;
+      const ratio = correctCount / total;
+      const passed = !activeDuelRoom && GATE_LEVELS.includes(selectedLevel) && ratio >= PASS_THRESHOLD;
+      const unlockedList = Array.from(new Set([...(currentUser.unlocked_levels || ["kolay"])]));
+      let nextLvl = null;
+      if (passed) { const gi = GATE_LEVELS.indexOf(selectedLevel); if (gi + 1 < GATE_LEVELS.length) { nextLvl = GATE_LEVELS[gi + 1]; unlockedList.push(nextLvl); } }
+
+      const prevTotal = currentUser.total_score || 0, prevCombo = currentUser.max_combo || 0;
+      const earnedBadges = [];
+      if (riskHits >= 3) earnedBadges.push("risk_master");
+      if (selectedLevel === "derbi" && score >= 350) earnedBadges.push("derby_king");
+      if (!activeDuelRoom && selectedLevel !== "zaman_60" && correctCount === ROUND_SIZE) earnedBadges.push("flawless");
+
+      let duelRows = [];
+      if (activeDuelRoom) {
+        await saveDuelResult(activeDuelRoom, score, correctCount, riskHits, deck.map(d => d.id));
+        duelRows = await fetchDuelRoom(activeDuelRoom);
+        const botRow = simulateBotDuel(activeDuelRoom, activeBotKey, deck.slice(0, DUEL_SIZE));
+        const combined = botRow ? [...duelRows, botRow].sort((a, b) => b.score - a.score) : duelRows;
+        duelRows = combined;
+        const top = duelRows[0];
+        if (top && normTag(top.player_tag) === normTag(currentUser.tag)) earnedBadges.push("duel_win");
+      }
+
+      const derbyPts = selectedLevel === "derbi" ? score : 0;
+      await persistCareerProgress(score, correctCount, maxCombo, unlockedList, LEVEL_META[selectedLevel].label, earnedBadges, derbyPts);
+      syncHud();
+
+      const brokeRecord = (currentUser.total_score > prevTotal && score >= 100) || (maxCombo > prevCombo);
+      const canPenalty = !activeDuelRoom && GATE_LEVELS.includes(selectedLevel) && correctCount === 8;
+      const legend = PHONE_LEGENDS[Math.floor(Math.random() * PHONE_LEGENDS.length)];
+      const tier = ratio >= 0.8 ? "high" : ratio >= 0.5 ? "mid" : "low";
+      const shareText = `Galatasaray Quiz Pro • ${currentUser.tag} • ${LEVEL_META[selectedLevel].label} • +${score} Tur (Toplam ${currentUser.total_score}) • 2x İsabet: ${riskHits} • Beni geçebilir misin?`;
+
+      stage.innerHTML = `
+        <h2>Tur Tamamlandı</h2>
+        <p class="sub"><strong>${escapeHtml(currentUser.tag)}</strong> • ${LEVEL_META[selectedLevel].label} • Doğru: <strong>${correctCount}/${total}</strong> • Tur: <strong>+${score}</strong> • Toplam: <strong>${currentUser.total_score}</strong></p>
+        ${brokeRecord ? `<div class="banner record">★ YENİ KİŞİSEL REKOR! Kariyer puanın veya combo serin güncellendi.</div>` : ""}
+        ${passed ? `<div class="banner pass">%90 barajı geçildi!${nextLvl ? ` <strong>${LEVEL_META[nextLvl].label}</strong> açıldı.` : ""}</div>` : ""}
+        ${activeDuelRoom && duelRows.length ? `<div class="duel-box"><strong>Düello Odası: ${escapeHtml(activeDuelRoom)}</strong><div class="duel-vs">${duelRows.slice(0,2).map((r,i)=>`<div class="duel-card"><strong>${escapeHtml(r.player_tag)}</strong><div>${r.score} puan • 2x: ${r.risk_hits}</div></div>${i===0&&duelRows.length>1?`<strong>VS</strong>`:""}`).join("")}</div></div>` : ""}
+        <div class="legend-card">
+          <div class="legend-avatar">${AVATAR_SVG[legend.id]}</div>
+          <div class="legend-quote"><strong>${escapeHtml(legend.name)}</strong><span>${escapeHtml(legend.role)}</span><p>"${escapeHtml(legend.end[tier])}"</p></div>
+        </div>
+        <div class="actions">
+          ${canPenalty ? `<button type="button" class="primary" id="penaltyBtn">Bonus Penaltı (+50)</button>` : ""}
+          ${nextLvl ? `<button type="button" class="primary" id="nextLvlBtn">${LEVEL_META[nextLvl].label}'a Geç</button>` : ""}
+          <button type="button" class="${nextLvl ? "secondary" : "primary"}" id="replayBtn">Tekrar Oyna (R)</button>
+          <button type="button" class="secondary" id="copyBtn">Skor Kartı Kopyala</button>
+          <button type="button" class="secondary" id="lobbyBtn">Lobi</button>
+        </div>
+        ${renderBoardHtml()}`;
+      bindBoardTabs();
+
+      const penBtn = document.getElementById("penaltyBtn");
+      if (penBtn) penBtn.addEventListener("click", async () => { penBtn.disabled = true; sfx.correct(); await persistCareerProgress(50, correctCount, maxCombo, unlockedList, LEVEL_META[selectedLevel].label, earnedBadges, derbyPts); syncHud(); penBtn.textContent = "Penaltı Gol! +50"; });
+      const nextBtn = document.getElementById("nextLvlBtn");
+      if (nextBtn) nextBtn.addEventListener("click", () => { selectedLevel = nextLvl; startQuiz(false); });
+      document.getElementById("replayBtn").addEventListener("click", () => startQuiz(Boolean(activeDuelRoom)));
+      document.getElementById("copyBtn").addEventListener("click", async () => { try { await navigator.clipboard.writeText(shareText); document.getElementById("copyBtn").textContent = "Kopyalandı!"; } catch {} });
+      document.getElementById("lobbyBtn").addEventListener("click", renderLobby);
+    }
+
+    window.addEventListener("keydown", e => {
+      if (["1","2","3","4"].includes(e.key) && deck.length && !answered && !phonePicking) {
+        const idx = Number(e.key) - 1; if (eliminatedIndices.has(idx)) return;
+        const btn = stage.querySelector(`button.opt[data-i="${idx}"]`); if (btn) btn.click();
+      } else if (e.key === "Enter" && answered) {
+        const nextBtn = document.getElementById("nextBtn"); if (nextBtn && nextBtn.style.display !== "none") nextBtn.click();
+      } else if ((e.key === "r" || e.key === "R") && document.getElementById("replayBtn")) document.getElementById("replayBtn").click();
+    });
+
+    (async () => {
+      await refreshLeaderboard();
+      const savedTag = localStorage.getItem(SESSION_KEY);
+      if (savedTag) {
+        const localAcc = readLocalAccounts()[normTag(savedTag)];
+        if (localAcc) currentUser = mergeUserExtra(localAcc);
+        if (hasOnlineConfig()) {
+          try {
+            const res = await fetchWithTimeout(`${ONLINE_CONFIG.url}/rest/v1/gs_accounts?select=*&tag=ilike.${encodeURIComponent(savedTag)}&limit=1`, { headers: sbHeaders() });
+            const rows = res.ok ? await res.json() : [];
+            if (rows.length) { currentUser = mergeUserExtra(rows[0]); setConnStatus(true); }
+          } catch {}
+        }
+      }
+      if (currentUser) renderLobby(); else renderAuth();
+    })();
+  </script>
+</body>
+</html>
