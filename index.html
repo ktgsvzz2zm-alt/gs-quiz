@@ -211,7 +211,6 @@
     const ROUND_SIZE = 10;
     const DUEL_SIZE = 5;
     const RISK_MAX_USES = 3;
-    const CATALOG_TARGET = 100;
 
     const LEVEL_META = {
       kolay:    { label: "Kolay",       points: 10, seconds: 30, desc: "+10 • 30 sn",    track: "Tribün Marşı" },
@@ -239,9 +238,9 @@
     ];
 
     const AVATAR_SVG = {
-      terim: `<svg viewBox="0 0 84 84" width="84" height="84" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)"><rect width="84" height="84" fill="#2b0a12"/><circle cx="42" cy="34" r="17" fill="#eab38c"/><path d="M23 31c2-15 36-16 38 0-3-7-10-10-19-10s-16 3-19 10z" fill="#e5e7eb"/><path d="M18 84c2-19 12-28 24-28s22 9 24 28z" fill="#18181b"/><polygon points="42,57 37,70 42,84 47,70" fill="#fdb913"/></svg>`,
-      hagi:  `<svg viewBox="0 0 84 84" width="84" height="84" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)"><rect width="84" height="84" fill="#210d14"/><circle cx="42" cy="36" r="16" fill="#f1c29b"/><path d="M24 34c0-16 36-16 36 0-5-6-13-8-18-8s-13 2-18 8z" fill="#27272a"/><path d="M19 84c2-18 12-27 23-27s21 9 23 27z" fill="#991b1b"/><rect x="33" y="61" width="18" height="14" rx="3" fill="#fdb913"/><text x="42" y="72" text-anchor="middle" font-size="10" font-weight="900" fill="#1c080b">10</text></svg>`,
-      drogba:`<svg viewBox="0 0 84 84" width="84" height="84" xmlns="[http://www.w3.org/2000/svg](http://www.w3.org/2000/svg)"><rect width="84" height="84" fill="#1a0b10"/><circle cx="42" cy="35" r="16.5" fill="#6b4226"/><path d="M25 32c2-13 32-13 34 0-6-5-28-5-34 0z" fill="#1c1917"/><path d="M18 84c2-19 12-28 24-28s22 9 24 28z" fill="#fdb913"/><path d="M29 56h26l-4 13H33z" fill="#991b1b"/></svg>`
+      terim: `<svg viewBox="0 0 84 84" width="84" height="84" xmlns="http://www.w3.org/2000/svg"><rect width="84" height="84" fill="#2b0a12"/><circle cx="42" cy="34" r="17" fill="#eab38c"/><path d="M23 31c2-15 36-16 38 0-3-7-10-10-19-10s-16 3-19 10z" fill="#e5e7eb"/><path d="M18 84c2-19 12-28 24-28s22 9 24 28z" fill="#18181b"/><polygon points="42,57 37,70 42,84 47,70" fill="#fdb913"/></svg>`,
+      hagi:  `<svg viewBox="0 0 84 84" width="84" height="84" xmlns="http://www.w3.org/2000/svg"><rect width="84" height="84" fill="#210d14"/><circle cx="42" cy="36" r="16" fill="#f1c29b"/><path d="M24 34c0-16 36-16 36 0-5-6-13-8-18-8s-13 2-18 8z" fill="#27272a"/><path d="M19 84c2-18 12-27 23-27s21 9 23 27z" fill="#991b1b"/><rect x="33" y="61" width="18" height="14" rx="3" fill="#fdb913"/><text x="42" y="72" text-anchor="middle" font-size="10" font-weight="900" fill="#1c080b">10</text></svg>`,
+      drogba:`<svg viewBox="0 0 84 84" width="84" height="84" xmlns="http://www.w3.org/2000/svg"><rect width="84" height="84" fill="#1a0b10"/><circle cx="42" cy="35" r="16.5" fill="#6b4226"/><path d="M25 32c2-13 32-13 34 0-6-5-28-5-34 0z" fill="#1c1917"/><path d="M18 84c2-19 12-28 24-28s22 9 24 28z" fill="#fdb913"/><path d="M29 56h26l-4 13H33z" fill="#991b1b"/></svg>`
     };
 
     const PHONE_LEGENDS = [
@@ -250,131 +249,84 @@
       { id: "drogba", name: "Didier Drogba", role: "Efsane Golcü • Fildişi", accuracy: 0.85, quote: "Büyük maçlarda soğukkanlı kalmak lazım. Bence", end: { high: "Büyük maç oyuncusu budur, kupayı tek başına getirdin!", mid: "Güzel mücadeleydi, biraz daha idmanla zirveye çıkarsın.", low: "Maçın ilk yarısı bitti, başını kaldır ve tekrar dene." } }
     ];
 
-    const BASE_BANK = {
+    const QUESTION_BANK = {
       kolay: [
-        { id: "k1", clue: "Yıl: 1905", q: "Galatasaray hangi yıl kuruldu?", opts: ["1903", "1905", "1907", "1919"], a: 1, note: "1905 yılında kuruldu." },
-        { id: "k2", clue: "Mekteb-i Sultani", q: "Galatasaray'ın kurucu başkanı kimdir?", opts: ["Metin Oktay", "Gündüz Kılıç", "Ali Sami Yen", "Fatih Terim"], a: 2, note: "Ali Sami Yen'dir." },
-        { id: "k3", clue: "Tribün Paleti", q: "Galatasaray'ın renkleri hangileridir?", opts: ["Sarı - Lacivert", "Sarı - Kırmızı", "Siyah - Beyaz", "Bordo - Mavi"], a: 1, note: "Sarı ve kırmızıdır." },
-        { id: "k4", clue: "Seyrantepe", q: "Galatasaray'ın iç saha stadyumunun adı nedir?", opts: ["RAMS Park", "Şükrü Saracoğlu", "Tüpraş Stadyumu", "Papara Park"], a: 0, note: "RAMS Park'tır." },
-        { id: "k5", clue: "Yıl: 2000", q: "Galatasaray'ın 2000 yılında kazandığı Avrupa kupası hangisidir?", opts: ["Şampiyonlar Ligi", "UEFA Kupası", "Konferans Ligi", "Kupa Galipleri"], a: 1, note: "UEFA Kupası kazanıldı." },
-        { id: "k6", clue: "Kopenhag • Penaltılar", q: "2000 UEFA Kupası finalinde hangi takımı yendik?", opts: ["Milan", "Arsenal", "Liverpool", "Juventus"], a: 1, note: "Arsenal penaltılarla yenildi." },
-        { id: "k7", clue: "Monako • 2-1", q: "2000 UEFA Süper Kupası'nda hangi takımı yendik?", opts: ["Barcelona", "Real Madrid", "Bayern Münih", "Ajax"], a: 1, note: "Real Madrid 2-1 yenildi." },
-        { id: "k8", clue: "Forma: 10", q: "'Taçsız Kral' lakaplı efsane kimdir?", opts: ["Hakan Şükür", "Metin Oktay", "Bülent Korkmaz", "Arda Turan"], a: 1, note: "Metin Oktay'dır." },
-        { id: "k9", clue: "Uruguay • 1", q: "Uzun yıllar kalesini koruyan Uruguaylı kaleci kimdir?", opts: ["Taffarel", "Fernando Muslera", "Mondragon", "Turgay Şeren"], a: 1, note: "Fernando Muslera'dır." },
-        { id: "k10", clue: "Eski Mabet", q: "Galatasaray'ın eski stadyumu hangi semtteydi?", opts: ["Kadıköy", "Mecidiyeköy", "Beşiktaş", "Üsküdar"], a: 1, note: "Mecidiyeköy'deki Ali Sami Yen." },
-        { id: "k11", clue: "Forma Yıldızı", q: "Süper Lig'de her 5 şampiyonluk formaya ne kazandırır?", opts: ["1 yıldız", "1 kupa", "1 şerit", "1 amblem"], a: 0, note: "Her 5 şampiyonluk 1 yıldız." },
-        { id: "k12", clue: "4. Yıldız", q: "'İmparator' lakaplı teknik direktör kimdir?", opts: ["Mustafa Denizli", "Fatih Terim", "Okan Buruk", "Mircea Lucescu"], a: 1, note: "Fatih Terim'dir." }
+        { id: "k1", clue: "Kuruluş", q: "Galatasaray Spor Kulübü hangi yılda kurulmuştur?", opts: ["1905", "1903", "1907", "1919"], a: 0, note: "1905 yılında kurulmuştur." },
+        { id: "k2", clue: "Kurucu", q: "Galatasaray'ın kurucusu ve 1 numaralı üyesi kimdir?", opts: ["Ali Sami Yen", "Metin Oktay", "Gündüz Kılıç", "Fatih Terim"], a: 0, note: "Ali Sami Yen'dir." },
+        { id: "k3", clue: "Renkler", q: "Galatasaray'ın resmi kulüp renkleri hangileridir?", opts: ["Sarı - Kırmızı", "Sarı - Lacivert", "Siyah - Beyaz", "Bordo - Mavi"], a: 0, note: "Sarı ve kırmızıdır." },
+        { id: "k4", clue: "Stadyum", q: "Galatasaray'ın iç saha maçlarını oynadığı stadyum hangisidir?", opts: ["RAMS Park", "Şükrü Saracoğlu", "Tüpraş Stadyumu", "Papara Park"], a: 0, note: "RAMS Park'tır." },
+        { id: "k5", clue: "Avrupa Kupası", q: "Galatasaray'ın 2000 yılında kazandığı Avrupa kupası hangisidir?", opts: ["UEFA Kupası", "Şampiyonlar Ligi", "Konferans Ligi", "Kupa Galipleri Kupası"], a: 0, note: "2000 UEFA Kupası." },
+        { id: "k6", clue: "Kopenhag Finali", q: "2000 UEFA Kupası finalinde hangi takımı penaltılarla mağlup ettik?", opts: ["Arsenal", "Milan", "Liverpool", "Juventus"], a: 0, note: "Arsenal penaltılarla yenildi." },
+        { id: "k7", clue: "Süper Kupa", q: "2000 UEFA Süper Kupası maçında hangi takımı 2-1 yendik?", opts: ["Real Madrid", "Barcelona", "Bayern Münih", "Ajax"], a: 0, note: "Real Madrid 2-1 yenildi." },
+        { id: "k8", clue: "Lakap", q: "'Taçsız Kral' lakabıyla anılan Galatasaray efsanesi kimdir?", opts: ["Metin Oktay", "Hakan Şükür", "Bülent Korkmaz", "Arda Turan"], a: 0, note: "Metin Oktay'dır." },
+        { id: "k9", clue: "Kaleci", q: "Uzun yıllar Galatasaray kalesini koruyan Uruguaylı kaleci kimdir?", opts: ["Fernando Muslera", "Claudio Taffarel", "Faryd Mondragon", "Turgay Şeren"], a: 0, note: "Fernando Muslera'dır." },
+        { id: "k10", clue: "Eski Stat", q: "Eski Ali Sami Yen Stadyumu İstanbul'un hangi semtindeydi?", opts: ["Mecidiyeköy", "Kadıköy", "Beşiktaş", "Üsküdar"], a: 0, note: "Mecidiyeköy'deydi." },
+        { id: "k11", clue: "Yıldız Kuralı", q: "Süper Lig'de her kaç şampiyonluk formaya 1 yıldız kazandırır?", opts: ["5", "3", "4", "6"], a: 0, note: "Her 5 şampiyonluk 1 yıldız." },
+        { id: "k12", clue: "Teknik Adam", q: "Galatasaray ile en çok şampiyonluk yaşayan teknik direktör kimdir?", opts: ["Fatih Terim", "Mircea Lucescu", "Okan Buruk", "Mustafa Denizli"], a: 0, note: "Fatih Terim'dir." },
+        { id: "k13", clue: "Sembol", q: "Galatasaray'ın resmi sembolü hangi hayvandır?", opts: ["Aslan", "Kartal", "Kanarya", "Boğa"], a: 0, note: "Aslandır." },
+        { id: "k14", clue: "Kuruluş Ayı", q: "Galatasaray Spor Kulübü hangi ayda kurulmuştur?", opts: ["Ekim", "Mayıs", "Mart", "Ağustos"], a: 0, note: "Ekim 1905." },
+        { id: "k15", clue: "Logo Harfleri", q: "Galatasaray logosundaki harfler hangileridir?", opts: ["G ve S", "G ve F", "S ve B", "A ve S"], a: 0, note: "G ve S harfleridir." }
       ],
       orta: [
-        { id: "o1", clue: "1996–2000", q: "1996-2000 arasında üst üste kaç şampiyonluk kazanıldı?", opts: ["2", "3", "4", "5"], a: 2, note: "4 yıl üst üste şampiyonluk." },
-        { id: "o2", clue: "Altın Gol", q: "2000 UEFA Süper Kupası'nda 2 golü kim attı?", opts: ["Hakan Şükür", "Mario Jardel", "Gheorghe Hagi", "Ümit Karan"], a: 1, note: "Mario Jardel." },
-        { id: "o3", clue: "Gelsenkirchen", q: "2012-2013 Şampiyonlar Ligi'nde kimi eledik?", opts: ["Schalke 04", "Porto", "Chelsea", "Lyon"], a: 0, note: "Schalke 04 elendi." },
-        { id: "o4", clue: "Parken Stadı", q: "2000 UEFA Kupası finali hangi şehirdeydi?", opts: ["Madrid", "Kopenhag", "Münih", "Roma"], a: 1, note: "Kopenhag Parken." },
-        { id: "o5", clue: "85. Dakika", q: "2013 karlı Juventus maçında tur golünü kim attı?", opts: ["Burak Yılmaz", "Didier Drogba", "Wesley Sneijder", "Selçuk İnan"], a: 2, note: "85. dakikada Sneijder." },
-        { id: "o6", clue: "Yıl: 1996", q: "1996'da Kadıköy'de bayrak diken hoca kimdir?", opts: ["Fatih Terim", "Graeme Souness", "Mircea Lucescu", "Jupp Derwall"], a: 1, note: "Graeme Souness." },
-        { id: "o7", clue: "Brezilya • 1", q: "2000 finalinde penaltılarda öne çıkan kaleci kimdir?", opts: ["Taffarel", "Mondragon", "Muslera", "Simovic"], a: 0, note: "Claudio Taffarel." },
-        { id: "o8", clue: "2002 Şampiyonluğu", q: "'Sinyor' lakaplı eski teknik direktör kimdir?", opts: ["Mircea Lucescu", "Fatih Terim", "Feldkamp", "Okan Buruk"], a: 0, note: "Mircea Lucescu." },
-        { id: "o9", clue: "II. Louis Stadı", q: "2000 UEFA Süper Kupası nerede oynandı?", opts: ["Monako", "Paris", "Londra", "Atina"], a: 0, note: "Monako." },
-        { id: "o10", clue: "Yarı Final", q: "2000 yarı finalinde hangi İngiliz ekibi elendi?", opts: ["Arsenal", "Leeds United", "Liverpool", "Manchester United"], a: 1, note: "Leeds United." },
-        { id: "o11", clue: "Çeyrek Final", q: "2000 çeyrek finalinde hangi İspanyol ekibi elendi?", opts: ["Real Madrid", "Valencia", "Mallorca", "Deportivo"], a: 2, note: "Mallorca." },
-        { id: "o12", clue: "Yıl: 1989", q: "1988-1989 Şampiyon Kulüpler Kupası'nda hangi tura çıktık?", opts: ["Son 16", "Çeyrek Final", "Yarı Final", "Final"], a: 2, note: "Yarı final." }
+        { id: "o1", clue: "Seri Şampiyonluk", q: "1996-2000 yılları arasında Galatasaray üst üste kaç şampiyonluk kazandı?", opts: ["4", "2", "3", "5"], a: 0, note: "4 yıl üst üste şampiyonluk." },
+        { id: "o2", clue: "Süper Kupa Golleri", q: "2000 UEFA Süper Kupası'nda Real Madrid'e 2 gol atan futbolcu kimdir?", opts: ["Mário Jardel", "Hakan Şükür", "Gheorghe Hagi", "Ümit Karan"], a: 0, note: "Mário Jardel." },
+        { id: "o3", clue: "2013 ŞL", q: "2012-2013 Şampiyonlar Ligi son 16 turunda hangi takımı eledik?", opts: ["Schalke 04", "Porto", "Chelsea", "Lyon"], a: 0, note: "Schalke 04 elendi." },
+        { id: "o4", clue: "Final Şehri", q: "2000 UEFA Kupası finali hangi şehirde oynanmıştır?", opts: ["Kopenhag", "Madrid", "Münih", "Roma"], a: 0, note: "Kopenhag Parken Stadyumu." },
+        { id: "o5", clue: "Juventus Maçı", q: "2013'te İstanbul'daki karlı Juventus maçında tur golünü kim attı?", opts: ["Wesley Sneijder", "Burak Yılmaz", "Didier Drogba", "Selçuk İnan"], a: 0, note: "85. dakikada Sneijder." },
+        { id: "o6", clue: "1996 Derbisi", q: "1996'da Kadıköy'de Türkiye Kupası finali sonrası bayrak diken hoca kimdir?", opts: ["Graeme Souness", "Fatih Terim", "Mircea Lucescu", "Jupp Derwall"], a: 0, note: "Graeme Souness." },
+        { id: "o7", clue: "Penaltılar", q: "2000 UEFA Kupası finalinde penaltılarda öne çıkan kaleci kimdir?", opts: ["Claudio Taffarel", "Faryd Mondragon", "Fernando Muslera", "Zoran Simovic"], a: 0, note: "Claudio Taffarel." },
+        { id: "o8", clue: "2002 Şampiyonluğu", q: "2001-2002 sezonunda Galatasaray'ı şampiyon yapan teknik adam kimdir?", opts: ["Mircea Lucescu", "Fatih Terim", "Karl-Heinz Feldkamp", "Okan Buruk"], a: 0, note: "Mircea Lucescu." },
+        { id: "o9", clue: "Yarı Final", q: "2000 UEFA Kupası yarı finalinde hangi İngiliz ekibini eledik?", opts: ["Leeds United", "Arsenal", "Liverpool", "Manchester United"], a: 0, note: "Leeds United." },
+        { id: "o10", clue: "Çeyrek Final", q: "2000 UEFA Kupası çeyrek finalinde hangi İspanyol takımını eledik?", opts: ["Mallorca", "Real Madrid", "Valencia", "Deportivo"], a: 0, note: "Mallorca." },
+        { id: "o11", clue: "1989 Avrupa", q: "1988-1989 Şampiyon Kulüpler Kupası'nda hangi tura kadar çıktık?", opts: ["Yarı Final", "Son 16", "Çeyrek Final", "Final"], a: 0, note: "Yarı final." },
+        { id: "o12", clue: "2024 Rekoru", q: "2023-2024 Süper Lig sezonunu Galatasaray kaç puanla tamamladı?", opts: ["102", "99", "96", "94"], a: 0, note: "102 puan." }
       ],
       zor: [
-        { id: "z1", clue: "Orta Saha • 2024", q: "Gabriel Sara hangi kulüpten transfer edildi?", opts: ["Norwich City", "Leeds United", "Fulham", "Burnley"], a: 0, note: "Norwich City." },
-        { id: "z2", clue: "Forvet • Kiralık", q: "Victor Osimhen hangi kulüpten kiralandı?", opts: ["Napoli", "Lille", "Inter", "Roma"], a: 0, note: "Napoli." },
-        { id: "z3", clue: "Penaltı Direği", q: "2000 finalinde Arsenal'de penaltı kaçıran kimdi?", opts: ["Ray Parlour", "Patrick Vieira", "Bergkamp", "Henry"], a: 1, note: "Patrick Vieira." },
-        { id: "z4", clue: "Uzatma", q: "2000 Süper Kupa altın golü kaçıncı dakikadaydı?", opts: ["93.", "98.", "103.", "111."], a: 2, note: "103. dakika." },
-        { id: "z5", clue: "Yıl: 1993", q: "1993 Monaco 3-0 maçı nerede oynandı?", opts: ["İzmir", "Bursa", "Ankara", "Adana"], a: 0, note: "İzmir Atatürk." },
-        { id: "z6", clue: "Kırmızı Kart", q: "2000 Leeds maçında kim kırmızı kart gördü?", opts: ["Emre Belözoğlu", "Bülent Korkmaz", "Hakan Şükür", "Fatih Akyel"], a: 0, note: "Emre Belözoğlu." },
-        { id: "z7", clue: "İlk Kupa", q: "İlk Türkiye Kupası hangi sezondur?", opts: ["1962-1963", "1965-1966", "1972-1973", "1975-1976"], a: 0, note: "1962-1963." },
-        { id: "z8", clue: "Puan Farkı", q: "1996-1997'de Beşiktaş'ın kaç puan önünde bitirdik?", opts: ["2", "5", "8", "10"], a: 1, note: "5 puan." },
-        { id: "z9", clue: "Avrupa Tarihi", q: "Avrupa kupalarındaki 100. golü kim attı?", opts: ["Hakan Şükür", "Arif Erdem", "Ümit Karan", "Sabri"], a: 0, note: "Hakan Şükür." },
-        { id: "z10", clue: "Yıl: 2012", q: "2012 Old Trafford maçında penaltıyı kim kaçırdı?", opts: ["Burak Yılmaz", "Selçuk İnan", "Hamit", "Melo"], a: 0, note: "Burak Yılmaz." },
-        { id: "z11", clue: "Forma: 34", q: "2022'de Arsenal'den alınan Uruguaylı kimdir?", opts: ["Vecino", "Lucas Torreira", "Muslera", "Laxalt"], a: 1, note: "Lucas Torreira." },
-        { id: "z12", clue: "Rekor Sezon", q: "2023-2024 Süper Lig rekor puanımız kaçtı?", opts: ["99", "102", "96", "94"], a: 1, note: "102 puan." }
+        { id: "z1", clue: "2024 Transfer", q: "Gabriel Sara hangi kulüpten Galatasaray'a transfer edilmiştir?", opts: ["Norwich City", "Leeds United", "Fulham", "Burnley"], a: 0, note: "Norwich City." },
+        { id: "z2", clue: "2024 Forvet", q: "Victor Osimhen hangi kulüpten kiralanmıştır?", opts: ["Napoli", "Lille", "Inter", "Roma"], a: 0, note: "Napoli." },
+        { id: "z3", clue: "Penaltı Direği", q: "2000 UEFA Kupası finalinde penaltı kaçıran Arsenal oyuncusu kimdir?", opts: ["Patrick Vieira", "Ray Parlour", "Dennis Bergkamp", "Thierry Henry"], a: 0, note: "Patrick Vieira." },
+        { id: "z4", clue: "Altın Gol", q: "2000 Süper Kupa'da Mário Jardel'in altın golü kaçıncı dakikadaydı?", opts: ["103.", "93.", "98.", "111."], a: 0, note: "103. dakika." },
+        { id: "z5", clue: "1993 Monaco", q: "1993'te Monaco'yu 3-0 yendiğimiz Şampiyonlar Ligi maçı nerede oynandı?", opts: ["İzmir Atatürk", "Bursa", "Ankara", "Adana"], a: 0, note: "İzmir Atatürk Stadyumu." },
+        { id: "z6", clue: "Kırmızı Kart", q: "2000 Leeds United maçında kırmızı kart gören Galatasaraylı kimdir?", opts: ["Emre Belözoğlu", "Bülent Korkmaz", "Hakan Şükür", "Fatih Akyel"], a: 0, note: "Emre Belözoğlu." },
+        { id: "z7", clue: "İlk Türkiye Kupası", q: "Galatasaray ilk Türkiye Kupası'nı hangi sezonda kazanmıştır?", opts: ["1962-1963", "1965-1966", "1972-1973", "1975-1976"], a: 0, note: "1962-1963." },
+        { id: "z8", clue: "Avrupa Golü", q: "Galatasaray'ın Avrupa kupalarındaki 100. golünü kim atmıştır?", opts: ["Hakan Şükür", "Arif Erdem", "Ümit Karan", "Sabri Sarıoğlu"], a: 0, note: "Hakan Şükür." },
+        { id: "z9", clue: "Old Trafford", q: "2012 Old Trafford maçında penaltı kaçıran Galatasaraylı kimdir?", opts: ["Burak Yılmaz", "Selçuk İnan", "Hamit Altıntop", "Felipe Melo"], a: 0, note: "Burak Yılmaz." },
+        { id: "z10", clue: "Uruguaylı", q: "2022'de Arsenal'den transfer edilen Uruguaylı orta saha kimdir?", opts: ["Lucas Torreira", "Matias Vecino", "Fernando Muslera", "Diego Laxalt"], a: 0, note: "Lucas Torreira." }
       ],
       efsane: [
-        { id: "e1", clue: "Penaltı • 2023", q: "2023 Münih deplasmanında ilk golü kim attı?", opts: ["Mauro Icardi", "Kerem", "Zaha", "Barış Alper"], a: 0, note: "Icardi (penaltı)." },
-        { id: "e2", clue: "1. Dakika", q: "2024 Şanlıurfa Süper Kupa'da ilk gol kimdendi?", opts: ["Mauro Icardi", "Kerem", "Mertens", "Barış Alper"], a: 0, note: "1. dakikada Icardi." },
-        { id: "e3", clue: "Son Vuruş", q: "2000 penaltılarda son vuruş öncesi skor kaçtı?", opts: ["3-2", "4-2", "2-1", "3-1"], a: 0, note: "3-2 öndeydik." },
-        { id: "e4", clue: "2-1 Kadıköy", q: "1996 Kadıköy 2-1 maçında 2 gol kimdendi?", opts: ["Dean Saunders", "Hakan & Arif", "Tugay & Hakan", "Hagi & Arif"], a: 0, note: "Dean Saunders." },
-        { id: "e5", clue: "Deplasman", q: "2012 Braga deplasman skoru neydi?", opts: ["2-0", "3-1", "1-0", "4-0"], a: 0, note: "2-0." },
-        { id: "e6", clue: "Final", q: "1972-1973 Türkiye Kupası final rakibi kimdi?", opts: ["Ankaragücü", "Fenerbahçe", "Beşiktaş", "Trabzonspor"], a: 0, note: "Ankaragücü." },
-        { id: "e7", clue: "Monako • Penaltı", q: "2000 Süper Kupa'da penaltıyı kim kazandırdı?", opts: ["Hakan Şükür", "Arif Erdem", "Okan Buruk", "Fatih Akyel"], a: 1, note: "Arif Erdem." },
-        { id: "e8", clue: "Seri", q: "2022-2023 üst üste lig galibiyeti serisi kaçtı?", opts: ["11", "14", "17", "19"], a: 1, note: "14 maç." },
-        { id: "e9", clue: "0-0 Gece", q: "2011-2012 şampiyonluğu hangi statta geldi?", opts: ["Kadıköy", "RAMS Park", "İnönü", "Olimpiyat"], a: 0, note: "Kadıköy (0-0)." },
-        { id: "e10", clue: "Avrupa Ligi", q: "2024 Tottenham Avrupa Ligi skoru neydi?", opts: ["2-1", "3-2", "4-1", "2-0"], a: 1, note: "3-2." },
-        { id: "e11", clue: "Kuruluş Kadrosu", q: "Kuruluşta Ali Sami Yen'e eşlik eden öğrenci sayısı?", opts: ["10", "13", "15", "20"], a: 1, note: "13 öğrenci." },
-        { id: "e12", clue: "3-2 Zafer", q: "2013 Real Madrid 3-2 maçında gol kimdendi?", opts: ["Eboue", "Burak Yılmaz", "Sneijder", "Drogba"], a: 0, note: "Emmanuel Eboue." }
+        { id: "e1", clue: "Münih 2023", q: "2023 Bayern Münih deplasmanında Galatasaray'ın ilk golünü kim attı?", opts: ["Mauro Icardi", "Kerem Aktürkoğlu", "Wilfried Zaha", "Barış Alper Yılmaz"], a: 0, note: "Icardi (penaltı)." },
+        { id: "e2", clue: "Şanlıurfa", q: "2024 Süper Kupa maçında ilk gol kaçıncı dakikada atılmıştır?", opts: ["1. dakika", "12. dakika", "34. dakika", "60. dakika"], a: 0, note: "1. dakika Icardi." },
+        { id: "e3", clue: "Son Penaltı", q: "2000 finalinde Popescu'nun vuruşu öncesi penaltı skoru kaçtı?", opts: ["3-2", "4-2", "2-1", "3-1"], a: 0, note: "3-2 öndeydik." },
+        { id: "e4", clue: "Kadıköy 1996", q: "1996 Kadıköy 2-1'lik maçta iki golü atan isim kimdir?", opts: ["Dean Saunders", "Hakan Şükür", "Gheorghe Hagi", "Arif Erdem"], a: 0, note: "Dean Saunders." },
+        { id: "e5", clue: "Braga", q: "2012 Braga deplasmanında Galatasaray maçı kaç kaç kazanmıştır?", opts: ["2-0", "3-1", "1-0", "4-0"], a: 0, note: "2-0." },
+        { id: "e6", clue: "1973 Finali", q: "1972-1973 Türkiye Kupası finalindeki rakibimiz kimdi?", opts: ["Ankaragücü", "Fenerbahçe", "Beşiktaş", "Trabzonspor"], a: 0, note: "Ankaragücü." },
+        { id: "e7", clue: "Seri", q: "2022-2023 sezonundaki üst üste lig galibiyeti serimiz kaç maçtı?", opts: ["14", "11", "17", "19"], a: 0, note: "14 maç." },
+        { id: "e8", clue: "Tottenham", q: "2024 Avrupa Ligi'nde Tottenham'ı hangi skorla mağlup ettik?", opts: ["3-2", "2-1", "4-1", "2-0"], a: 0, note: "3-2." },
+        { id: "e9", clue: "Kuruluş Kadrosu", q: "Kuruluşta Ali Sami Yen'e eşlik eden öğrenci sayısı kaçtır?", opts: ["13", "10", "15", "20"], a: 0, note: "13 öğrenci." },
+        { id: "e10", clue: "Madrid 2013", q: "2013 Real Madrid 3-2 maçında ilk golü kim atmıştır?", opts: ["Emmanuel Eboue", "Burak Yılmaz", "Wesley Sneijder", "Didier Drogba"], a: 0, note: "Emmanuel Eboue." }
       ],
       derbi: [
-        { id: "d1", clue: "Kadıköy • 1996", q: "1996 Kadıköy derbisinde 2-1'lik galibiyette goller kimdendi?", opts: ["Dean Saunders (2)", "Hagi & Hakan", "Arif & Okan", "Tugay & Suat"], a: 0, note: "Dean Saunders 2 gol." },
-        { id: "d2", clue: "Kadıköy • 1999", q: "1999 Kadıköy derbisini Galatasaray kaç kaç kazandı?", opts: ["2-1", "3-1", "4-1", "2-0"], a: 0, note: "2-1." },
-        { id: "d3", clue: "21 Yıl Sonra", q: "2020 Kadıköy derbisinde 21 yıl sonra gelen galibiyetin skoru?", opts: ["3-1", "2-0", "1-0", "4-2"], a: 0, note: "3-1." },
-        { id: "d4", clue: "Kadıköy • 2024", q: "2024 Kadıköy derbisinde Galatasaray kaç kaç kazandı?", opts: ["3-1", "2-0", "1-0", "3-0"], a: 0, note: "3-1." },
-        { id: "d5", clue: "Şanlıurfa", q: "2024 Şanlıurfa Süper Kupa derbisinde ilk gol kaçıncı dakikadaydı?", opts: ["1. dakika", "12. dakika", "34. dakika", "60. dakika"], a: 0, note: "1. dakika Icardi." },
-        { id: "d6", clue: "Şampiyonluk", q: "2011-2012'de şampiyonluk Kadıköy'de hangi skorla geldi?", opts: ["0-0", "1-0", "1-1", "2-1"], a: 0, note: "0-0." },
-        { id: "d7", clue: "RAMS Park • 2023", q: "2023 RAMS Park derbisinde 3-0 biten maçta gol atanlardan biri?", opts: ["Mauro Icardi", "Muslera", "Nelsson", "Boey"], a: 0, note: "Icardi." },
-        { id: "d8", clue: "2-1 • 2024", q: "Beşiktaş'a karşı RAMS Park'ta 2024'te 2-1 biten maçta gol?", opts: ["Davinson Sanchez (2)", "Kerem", "Mertens", "Kaan"], a: 0, note: "Davinson Sanchez 2 gol." },
-        { id: "d9", clue: "Türkiye Kupası", q: "2005 Türkiye Kupası finalinde Beşiktaş'ı kaç kaç yendik?", opts: ["5-1", "3-0", "4-2", "2-1"], a: 0, note: "5-1." },
-        { id: "d10", clue: "Süper Kupa", q: "2024 Süper Kupa finalinde Beşiktaş'ı kaç kaç yendik?", opts: ["5-0", "3-1", "2-0", "4-1"], a: 0, note: "5-0." },
-        { id: "d11", clue: "Bayrak", q: "1996'da Kadıköy'de bayrak diken teknik adam kimdir?", opts: ["Graeme Souness", "Fatih Terim", "Lucescu", "Derwall"], a: 0, note: "Graeme Souness." },
-        { id: "d12", clue: "Son Dakika", q: "2013'te Kadıköy'de son dakika penaltısını kim kaçırdı?", opts: ["Selçuk İnan", "Burak Yılmaz", "Sneijder", "Drogba"], a: 0, note: "Selçuk İnan (1-0)." }
+        { id: "d1", clue: "2020 Kadıköy", q: "2020'de 21 yıl aradan sonra Kadıköy'de kazanılan derbinin skoru nedir?", opts: ["3-1", "2-0", "1-0", "4-2"], a: 0, note: "3-1." },
+        { id: "d2", clue: "2024 Kadıköy", q: "2024 Kadıköy derbisini Galatasaray kaç kaç kazanmıştır?", opts: ["3-1", "2-0", "1-0", "3-0"], a: 0, note: "3-1." },
+        { id: "d3", clue: "2012 Şampiyonluk", q: "2011-2012 şampiyonluğu Kadıköy'de hangi skorla ilan edildi?", opts: ["0-0", "1-0", "1-1", "2-1"], a: 0, note: "0-0." },
+        { id: "d4", clue: "2005 Final", q: "2005 Türkiye Kupası finalinde Beşiktaş'ı kaç kaç yendik?", opts: ["5-1", "3-0", "4-2", "2-1"], a: 0, note: "5-1." },
+        { id: "d5", clue: "2024 Süper Kupa", q: "2024 Süper Kupa finalinde Beşiktaş'ı hangi skorla mağlup ettik?", opts: ["5-0", "3-1", "2-0", "4-1"], a: 0, note: "5-0." },
+        { id: "d6", clue: "2013 Penaltı", q: "2013 Kadıköy derbisinde son dakika penaltısını kim kaçırdı?", opts: ["Selçuk İnan", "Burak Yılmaz", "Wesley Sneijder", "Didier Drogba"], a: 0, note: "Selçuk İnan." },
+        { id: "d7", clue: "RAMS Park 2023", q: "2023'te 3-0 biten Fenerbahçe derbisinde gol atan isim kimdir?", opts: ["Mauro Icardi", "Fernando Muslera", "Victor Nelsson", "Sacha Boey"], a: 0, note: "Mauro Icardi." },
+        { id: "d8", clue: "2024 Beşiktaş", q: "2024'te 2-1 biten Beşiktaş derbisinde 2 gol atan stoper kimdir?", opts: ["Davinson Sánchez", "Abdülkerim Bardakcı", "Victor Nelsson", "Kaan Ayhan"], a: 0, note: "Davinson Sánchez." }
       ],
       transfer: [
-        { id: "t1", clue: "Bonservis • 2024", q: "Gabriel Sara hangi kulüpten transfer edildi?", opts: ["Norwich City", "Leeds United", "Fulham", "Burnley"], a: 0, note: "Norwich City'den alındı." },
-        { id: "t2", clue: "Kiralık • 2024", q: "Victor Osimhen hangi kulüpten kiralandı?", opts: ["Napoli", "Lille", "Inter", "Roma"], a: 0, note: "Napoli'den kiralandı." },
-        { id: "t3", clue: "Yıl: 2000", q: "2000'de Porto'dan kulüp rekoru bonservisle gelen kimdi?", opts: ["Mario Jardel", "Taffarel", "Popescu", "Capone"], a: 0, note: "Mario Jardel." },
-        { id: "t4", clue: "Forma: 23", q: "2022'de Arsenal'den alınan Uruguaylı orta saha kimdir?", opts: ["Lucas Torreira", "Vecino", "Nandez", "Laxalt"], a: 0, note: "Lucas Torreira." },
-        { id: "t5", clue: "Sağ Bek • 2024", q: "Bayern Münih'e rekor bonservisle giden bek kimdir?", opts: ["Sacha Boey", "Mariano", "Linnes", "Eboue"], a: 0, note: "Sacha Boey." },
-        { id: "t6", clue: "Sol Bek • 2024", q: "2024'te sağ/sol bek rotasyonuna katılan Alman kimdir?", opts: ["Derrick Köhn", "Nagatomo", "Saracchi", "Van Aanholt"], a: 0, note: "Derrick Köhn." },
-        { id: "t7", clue: "Stoper • 2023", q: "Tottenham'dan kadroya katılan Kolombiyalı stoper kimdir?", opts: ["Davinson Sanchez", "Yerry Mina", "Zapata", "Murillo"], a: 0, note: "Davinson Sanchez." },
-        { id: "t8", clue: "Yıl: 2013", q: "2013 kışında Inter'den transfer edilen yıldız kimdir?", opts: ["Wesley Sneijder", "Guarin", "Palacio", "Cambiasso"], a: 0, note: "Wesley Sneijder." },
-        { id: "t9", clue: "Yıl: 2011", q: "2011'de Lazio'dan gelen Uruguaylı kaleci kimdir?", opts: ["Fernando Muslera", "Carrizo", "Viera", "Silva"], a: 0, note: "Fernando Muslera." },
-        { id: "t10", clue: "2022 Yaz", q: "2022'de PSG'den kiralanan Arjantinli golcü kimdir?", opts: ["Mauro Icardi", "Higuain", "Pastore", "Di Maria"], a: 0, note: "Mauro Icardi." }
+        { id: "t1", clue: "2000 Bonservis", q: "2000 yılında Porto'dan rekor bonservisle transfer edilen golcü kimdir?", opts: ["Mário Jardel", "Claudio Taffarel", "Gheorghe Popescu", "Capone"], a: 0, note: "Mário Jardel." },
+        { id: "t2", clue: "2013 Kış", q: "2013 devre arasında Inter'den transfer edilen yıldız kimdir?", opts: ["Wesley Sneijder", "Fredy Guarín", "Rodrigo Palacio", "Esteban Cambiasso"], a: 0, note: "Wesley Sneijder." },
+        { id: "t3", clue: "2011 Kaleci", q: "2011 yılında Lazio'dan kadroya katılan kaleci kimdir?", opts: ["Fernando Muslera", "Juan Pablo Carrizo", "Sebastián Viera", "Emiliano Viviano"], a: 0, note: "Fernando Muslera." },
+        { id: "t4", clue: "2022 Forvet", q: "2022 yazında PSG'den kiralanan Arjantinli golcü kimdir?", opts: ["Mauro Icardi", "Gonzalo Higuaín", "Javier Pastore", "Ángel Di María"], a: 0, note: "Mauro Icardi." },
+        { id: "t5", clue: "2024 Satış", q: "Bayern Münih'e yüksek bonservisle transfer olan sağ bek kimdir?", opts: ["Sacha Boey", "Mariano", "Martin Linnes", "Emmanuel Eboue"], a: 0, note: "Sacha Boey." },
+        { id: "t6", clue: "2023 Stoper", q: "Tottenham'dan transfer edilen Kolombiyalı stoper kimdir?", opts: ["Davinson Sánchez", "Yerry Mina", "Cristián Zapata", "Jeison Murillo"], a: 0, note: "Davinson Sánchez." }
       ]
     };
 
-    const ALT_PROMPTS = {
-      kolay: "Kulüp tarihine dair hangi bilgi doğrudur?",
-      orta: "Sarı-kırmızılı tarihte bu ipucuna karşılık gelen seçenek hangisidir?",
-      zor: "Detay arşivinden doğru yanıtı seç.",
-      efsane: "Unutulmaz gecelerden hangisi doğrudur?",
-      derbi: "Derbi tarihine göre doğru seçenek hangisidir?",
-      transfer: "Transfer dönemine göre doğru bilgi hangisidir?"
-    };
-
-    function buildCatalog100(poolKey, target = CATALOG_TARGET) {
-      const base = BASE_BANK[poolKey].slice();
-      const out = base.slice();
-      let n = base.length + 1;
-      while (out.length < target) {
-        const src = base[(n - 1) % base.length];
-        const variant = (n - 1) % 2;
-        const qText = variant === 0 ? src.q : (ALT_PROMPTS[poolKey] || src.q);
-        out.push({
-          id: `${poolKey[0]}_gen_${n}`,
-          clue: src.clue,
-          q: qText,
-          opts: src.opts.slice(),
-          a: src.a,
-          note: src.note
-        });
-        n += 1;
-      }
-      return out;
-    }
-
-    const QUESTION_BANK = {
-      kolay:    buildCatalog100("kolay"),
-      orta:     buildCatalog100("orta"),
-      zor:      buildCatalog100("zor"),
-      efsane:   buildCatalog100("efsane"),
-      derbi:    buildCatalog100("derbi"),
-      transfer: buildCatalog100("transfer"),
-      ani_olum: [...buildCatalog100("zor", 50), ...buildCatalog100("efsane", 50)],
-      zaman_60: [...buildCatalog100("kolay", 35), ...buildCatalog100("orta", 35), ...buildCatalog100("derbi", 30)]
-    };
+    QUESTION_BANK.ani_olum = [...QUESTION_BANK.zor, ...QUESTION_BANK.efsane];
+    QUESTION_BANK.zaman_60 = [...QUESTION_BANK.kolay, ...QUESTION_BANK.orta, ...QUESTION_BANK.derbi];
 
     function seededRandom(seedStr) {
       let h = 2166136261;
@@ -402,14 +354,20 @@
 
     const ACCOUNTS_KEY = "gs_quiz_accounts_v1";
     const SESSION_KEY  = "gs_quiz_session_v1";
-    const SEEN_KEY     = "gs_quiz_seen_v2";
+    const SEEN_KEY     = "gs_quiz_seen_v3";
     const DUELS_KEY    = "gs_quiz_duels_v1";
     const REPORTS_KEY  = "gs_quiz_reports_v1";
 
     let authMode = "login", boardTab = "career", currentUser = null, isOnlineLive = false, authBusy = false;
     let leaderboardCache = [], boardSource = "Yerel", activeDuelRoom = null, activeBotKey = "tribun";
 
-    function hasOnlineConfig() { return ONLINE_CONFIG.enabled && !ONLINE_CONFIG.publishableKey.includes("SENIN_ANAHTARIN"); }
+    function hasOnlineConfig() {
+      return ONLINE_CONFIG.enabled &&
+        ONLINE_CONFIG.url.startsWith("https://") &&
+        ONLINE_CONFIG.publishableKey &&
+        !ONLINE_CONFIG.publishableKey.includes("BURAYA_") &&
+        !ONLINE_CONFIG.publishableKey.includes("SENIN_ANAHTARIN");
+    }
     function normTag(t) { return t.trim().toLocaleLowerCase("tr"); }
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;" }[c])); }
     function shuffle(arr) { const c = arr.slice(); for (let i = c.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [c[i], c[j]] = [c[j], c[i]]; } return c; }
@@ -630,26 +588,26 @@
     }
     function syncTheme() { document.body.classList.toggle("derby-mode", Boolean(currentUser && selectedLevel === "derbi")); }
 
+    function shuffleQuestionOptions(q) {
+      const correctAnswer = q.opts[q.a];
+      const shuffledOpts = shuffle(q.opts);
+      return { ...q, opts: shuffledOpts, a: shuffledOpts.indexOf(correctAnswer) };
+    }
+
     function pickDeck(level, count) {
       const pool = QUESTION_BANK[level] || QUESTION_BANK.kolay;
       const seenMap = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}");
       const seen = new Set(Array.isArray(seenMap[level]) ? seenMap[level] : []);
-      const unseen = shuffle(pool.filter(q => !seen.has(q.id)));
-      const usedPrompt = new Set();
-      const chosen = [];
+      let unseen = shuffle(pool.filter(q => !seen.has(q.id)));
 
-      for (const q of unseen) {
-        if (chosen.length >= count) break;
-        if (usedPrompt.has(q.q) && unseen.length - chosen.length > count - chosen.length) continue;
-        chosen.push(q);
-        usedPrompt.add(q.q);
-      }
-      if (chosen.length < count) {
-        const rest = shuffle(pool.filter(q => !chosen.some(c => c.id === q.id)));
-        while (chosen.length < count && rest.length) chosen.push(rest.pop());
+      if (unseen.length < count) {
+        const rest = shuffle(pool.filter(q => seen.has(q.id)));
+        unseen = [...unseen, ...rest];
+        seenMap[level] = [];
       }
 
-      const nextSeen = Array.from(seen).concat(chosen.map(x => x.id));
+      const chosen = unseen.slice(0, Math.min(count, pool.length)).map(shuffleQuestionOptions);
+      const nextSeen = Array.from(new Set([...(seenMap[level] || []), ...chosen.map(x => x.id)]));
       seenMap[level] = nextSeen.length >= pool.length ? chosen.map(x => x.id) : nextSeen;
       localStorage.setItem(SEEN_KEY, JSON.stringify(seenMap));
       return chosen;
@@ -777,7 +735,7 @@
           <button type="button" class="secondary" id="logoutBtn">Çıkış Yap</button>
         </div>
         <div class="badges">${BADGE_DEFS.map(b => `<div class="badge ${earned.has(b.id) ? "earned" : ""}" title="${escapeHtml(b.desc)}">${earned.has(b.id) ? "★ " : "☆ "}${escapeHtml(b.label)}</div>`).join("")}</div>
-        <label>Oyun Modu Seç (Her modda 100 soru havuzu)</label>
+        <label>Oyun Modu Seç (Her turda tekrar etmeyen Milyoner tarzı sorular)</label>
         <div class="levels">
           ${LEVEL_ORDER.map(key => {
             const meta = LEVEL_META[key], isSpecial = ["derbi","transfer","ani_olum","zaman_60"].includes(key), isOpen = isSpecial || unlocked.has(key);
@@ -827,7 +785,7 @@
 
     function startQuiz(isDuel) {
       syncTheme(); roundEnded = false;
-      const count = isDuel ? DUEL_SIZE : (selectedLevel === "zaman_60" ? 30 : ROUND_SIZE);
+      const count = isDuel ? DUEL_SIZE : (selectedLevel === "zaman_60" ? 20 : ROUND_SIZE);
       deck = pickDeck(selectedLevel, count);
       index = 0; score = 0; correctCount = 0; combo = 0; maxCombo = 0; riskHits = 0; riskLeft = RISK_MAX_USES;
       used5050 = usedPhone = usedAudience = usedTimePlus = usedDouble = usedSwap = usedVar = usedClue = false;
@@ -881,7 +839,7 @@
       document.getElementById("btnAudience").addEventListener("click", () => { if (usedAudience) return; usedAudience = true; sfx.joker(); const pct = [5,5,5,5]; pct[item.a] = 68; document.getElementById("btnAudience").disabled = true; document.getElementById("helperSlot").innerHTML = `<div class="info-box"><div class="who">Taraftar Jokeri</div><div class="aud-grid">${[0,1,2,3].map(i => `<div class="aud-row"><strong>${["A","B","C","D"][i]}</strong><div class="aud-track"><div class="aud-fill" style="width:${pct[i]}%;"></div></div><span>%${pct[i]}</span></div>`).join("")}</div></div>`; });
       document.getElementById("btnTimePlus").addEventListener("click", () => { if (usedTimePlus) return; usedTimePlus = true; sfx.joker(); timeLeft += 10; updateTimerPill(); document.getElementById("btnTimePlus").disabled = true; });
       document.getElementById("btnDouble").addEventListener("click", () => { if (usedDouble) return; usedDouble = true; doubleChanceArmed = true; sfx.joker(); document.getElementById("btnDouble").classList.add("armed"); document.getElementById("btnDouble").disabled = true; });
-      document.getElementById("btnSwap").addEventListener("click", () => { if (usedSwap) return; usedSwap = true; sfx.joker(); const alt = QUESTION_BANK[selectedLevel].find(q => !deck.some(d => d.id === q.id)); if (alt) { deck[index] = alt; renderQuestion(); } });
+      document.getElementById("btnSwap").addEventListener("click", () => { if (usedSwap) return; usedSwap = true; sfx.joker(); const alt = QUESTION_BANK[selectedLevel].find(q => !deck.some(d => d.id === q.id)); if (alt) { deck[index] = shuffleQuestionOptions(alt); renderQuestion(); } });
       document.getElementById("btnVar").addEventListener("click", () => { if (usedVar) return; usedVar = true; freezeUntil = Date.now() + 5000; sfx.joker(); document.getElementById("btnVar").disabled = true; document.getElementById("helperSlot").innerHTML = `<div class="info-box"><div class="who">VAR İncelemesi (5 sn Dondu)</div><div>Not: ${escapeHtml(item.note)}</div></div>`; updateTimerPill(); });
       stage.querySelectorAll("button.opt").forEach(btn => btn.addEventListener("click", () => pick(Number(btn.dataset.i))));
       document.getElementById("nextBtn").addEventListener("click", () => { index += 1; if (index < total) renderQuestion(); else renderResult(); });
